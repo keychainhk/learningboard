@@ -288,9 +288,16 @@
     letter-spacing: 2px;
     font-family: "Arial", sans-serif;
     margin-bottom: 6px;
+    color: #111111;
+  }
+  .num-red {
+    color: #e62e2e;
+  }
+  .num-green {
+    color: #28b800;
   }
   .math-ans {
-    color: #d92626;
+    color: #111111;
   }
   .math-visual {
     line-height: 28px;
@@ -320,10 +327,11 @@
   .dot-crossed {
     background-color: #28b800;
     border: 1.5px solid #166534;
-    color: #ffffff;
-    font-size: 22px;
+    color: #e62e2e;
+    font-size: 23px;
     font-weight: 900;
     line-height: 21px;
+    text-shadow: 0 0 2px #ffffff, 0 0 2px #ffffff;
   }
   .vis-plus {
     display: inline-block;
@@ -538,7 +546,8 @@
     }
 
     return {
-      expr: eqIdx !== -1 ? (lhs + " = ") : lhs,
+      lhs: lhs,
+      hasEq: eqIdx !== -1,
       ans: rhs,
       op: op,
       a: a,
@@ -546,10 +555,19 @@
     };
   }
 
+  function buildMathEquation(qObj) {
+    if (!isNaN(qObj.a) && !isNaN(qObj.b) && qObj.op === "+") {
+      return '<span class="num-red">' + qObj.a + '</span> + <span class="num-green">' + qObj.b + '</span> = <span class="math-ans">' + qObj.ans + '</span>';
+    } else if (!isNaN(qObj.a) && !isNaN(qObj.b) && qObj.op === "-") {
+      return '<span class="num-green">' + qObj.a + '</span> - <span class="num-red">' + qObj.b + '</span> = <span class="math-ans">' + qObj.ans + '</span>';
+    }
+    return qObj.lhs + (qObj.hasEq ? ' = <span class="math-ans">' + qObj.ans + '</span>' : '');
+  }
+
   function buildMathVisual(qObj) {
     if (isNaN(qObj.a) || isNaN(qObj.b)) return "";
     var totalDots = qObj.op === "+" ? (qObj.a + qObj.b) : qObj.a;
-    var smallStyle = totalDots > 10 ? ' style="width:18px;height:18px;line-height:16px;font-size:16px;margin:0 1px;"' : '';
+    var smallStyle = totalDots > 10 ? ' style="width:18px;height:18px;line-height:16px;font-size:17px;margin:0 1px;"' : '';
     var html = "";
 
     if (qObj.op === "+") {
@@ -590,9 +608,10 @@
 
     var mathHtml = "";
     for (var m = 0; m < questions.length && m < 4; m++) {
+      var eqHtml = buildMathEquation(questions[m]);
       var visHtml = buildMathVisual(questions[m]);
       mathHtml += '<div class="math-card-wrap"><div class="math-item">' +
-        '<div class="math-eq">' + questions[m].expr + '<span class="math-ans">' + questions[m].ans + '</span></div>' +
+        '<div class="math-eq">' + eqHtml + '</div>' +
         '<div class="math-visual">' + visHtml + '</div>' +
         '</div></div>';
     }
