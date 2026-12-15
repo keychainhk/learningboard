@@ -638,9 +638,9 @@
   var tomWeekday = WEEKDAYS[tomorrow.getDay()];
 
   document.getElementById("date-sentence").innerHTML =
-    '<div class="today-bold-line">今天是' + year + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日星期' + weekdayStr + '</div>' +
-    '<div class="sub-date-line">&#11013;&#65039; 昨天是' + (yesterday.getMonth() + 1) + '月' + yesterday.getDate() + '日星期' + yestWeekday + '</div>' +
-    '<div class="sub-date-line">明天是' + (tomorrow.getMonth() + 1) + '月' + tomorrow.getDate() + '日星期' + tomWeekday + ' &#10145;&#65039;</div>';
+    '<div class="today-bold-line">今天是 ' + year + '年 ' + (now.getMonth() + 1) + '月 ' + now.getDate() + '日 星期' + weekdayStr + '</div>' +
+    '<div class="sub-date-line">&#11013;&#65039; 昨天是 ' + (yesterday.getMonth() + 1) + '月 ' + yesterday.getDate() + '日 星期' + yestWeekday + '</div>' +
+    '<div class="sub-date-line">明天是 ' + (tomorrow.getMonth() + 1) + '月 ' + tomorrow.getDate() + '日 星期' + tomWeekday + ' &#10145;&#65039;</div>';
 
   var fallbackZhWords = [
     { image: "img/apple.png", text: "蘋果" },
