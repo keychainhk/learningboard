@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1280, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>家庭電子學習板 (CSV版)</title>
+<title>Learning Board</title>
 <style>
   * {
     box-sizing: border-box;
@@ -23,7 +23,7 @@
     position: relative;
     width: 1280px;
     height: 800px;
-    border: 4px solid #111111;
+    border: 2px solid #111111;
   }
 
   .box-calendar {
@@ -31,59 +31,59 @@
     top: 0;
     left: 0;
     width: 600px;
-    height: 530px;
-    background-color: #eef6fc;
-    border-right: 4px solid #111111;
-    border-bottom: 4px solid #111111;
-    padding: 10px 16px;
+    height: 545px;
+    background-color: #c7def0;
+    border-right: 2px solid #111111;
+    border-bottom: 2px solid #111111;
+    padding: 8px 14px;
   }
 
   .box-events {
     position: absolute;
-    top: 530px;
+    top: 545px;
     left: 0;
     width: 600px;
-    height: 262px;
-    background-color: #fffbe6;
-    border-right: 4px solid #111111;
-    padding: 10px 16px;
+    height: 251px;
+    background-color: #e6dcac;
+    border-right: 2px solid #111111;
+    padding: 8px 14px;
   }
 
   .box-words {
     position: absolute;
     top: 0;
     left: 600px;
-    width: 672px;
-    height: 400px;
-    background-color: #eef9f1;
-    border-bottom: 4px solid #111111;
-    padding: 12px 16px;
+    width: 676px;
+    height: 410px;
+    background-color: #a4deb4;
+    border-bottom: 2px solid #111111;
+    padding: 10px 14px;
   }
 
   .box-math {
     position: absolute;
-    top: 400px;
+    top: 410px;
     left: 600px;
-    width: 672px;
-    height: 392px;
-    background-color: #fdf2f0;
-    padding: 12px 16px;
+    width: 676px;
+    height: 386px;
+    background-color: #ebc3bc;
+    padding: 10px 14px;
   }
 
   .section-title {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: bold;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     letter-spacing: 1px;
-    border-bottom: 3px solid #111111;
-    padding-bottom: 4px;
+    border-bottom: 2px solid #111111;
+    padding-bottom: 3px;
   }
 
   .cal-header {
-    font-size: 28px;
+    font-size: 27px;
     font-weight: bold;
     text-align: center;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
   .cal-table {
     width: 100%;
@@ -97,13 +97,25 @@
     vertical-align: middle;
   }
   .cal-table th {
-    height: 34px;
+    height: 46px;
+    background-color: #dbeaf7;
+    padding: 2px 0;
+  }
+  .th-zh {
+    display: block;
     font-size: 20px;
     font-weight: bold;
-    background-color: #dbeaf7;
+    line-height: 1.1;
+  }
+  .th-en {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    font-family: "Arial", sans-serif;
+    line-height: 1.1;
   }
   .cal-table td {
-    height: 43px;
+    height: 42px;
     font-size: 23px;
     font-weight: bold;
   }
@@ -114,40 +126,41 @@
     display: inline-block;
     width: 38px;
     height: 38px;
-    line-height: 34px;
+    line-height: 30px;
     border-radius: 50%;
+    border: 4px solid transparent;
   }
   .today-circle {
-    border: 3px solid #d92626;
-    background-color: #ffe3e3;
-    color: #d92626;
+    border: 4px solid #28b800;
+    background-color: #e5f7e1;
   }
   .date-sentence {
-    margin-top: 8px;
+    margin-top: 7px;
     background: #ffffff;
     border: 2px solid #111111;
-    padding: 7px 12px;
+    padding: 6px 10px;
     border-radius: 8px;
     text-align: center;
-    line-height: 1.38;
+    line-height: 1.32;
   }
   .today-bold-line {
     font-weight: 900;
-    font-size: 28px;
+    text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.5);
+    font-size: 32px;
     color: #111111;
     margin-bottom: 2px;
   }
   .sub-date-line {
     font-weight: normal;
-    font-size: 23px;
+    font-size: 25px;
     color: #222222;
   }
 
   .event-item {
-    font-size: 27px;
+    font-size: 26px;
     font-weight: bold;
-    line-height: 1.3;
-    padding: 10px 14px;
+    line-height: 1.28;
+    padding: 9px 14px;
     margin-bottom: 8px;
     border: 2px solid #111111;
     border-radius: 8px;
@@ -158,20 +171,31 @@
     color: #0b5394;
     margin-right: 12px;
   }
+  .no-event-item {
+    font-size: 25px;
+    font-weight: bold;
+    line-height: 1.35;
+    padding: 16px 14px;
+    border: 2px dashed #666666;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #555555;
+    text-align: center;
+  }
 
-  .grid-2x2 {
+  .grid-words {
     width: 100%;
     overflow: hidden;
   }
   .word-card-wrap {
     float: left;
     width: 50%;
-    padding: 5px;
+    padding: 4px;
   }
   .word-card {
     display: table;
     width: 100%;
-    height: 146px;
+    height: 112px;
     border: 2px solid #111111;
     border-radius: 10px;
     padding: 0 10px;
@@ -179,13 +203,13 @@
   }
   .word-icon {
     display: table-cell;
-    width: 105px;
+    width: 92px;
     vertical-align: middle;
     text-align: center;
   }
   .word-icon img {
-    width: 94px;
-    height: 94px;
+    width: 82px;
+    height: 82px;
     object-fit: contain;
     vertical-align: middle;
   }
@@ -193,30 +217,110 @@
     display: table-cell;
     vertical-align: middle;
     text-align: center;
-    font-size: 52px;
+    font-size: 48px;
     font-weight: bold;
     letter-spacing: 4px;
   }
+  .en-word-card {
+    display: table;
+    width: 100%;
+    height: 78px;
+    border: 2px solid #111111;
+    border-radius: 10px;
+    padding: 0 10px;
+    background-color: #f4fbf6;
+  }
+  .en-word-icon {
+    display: table-cell;
+    width: 72px;
+    vertical-align: middle;
+    text-align: center;
+  }
+  .en-word-icon img {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    vertical-align: middle;
+  }
+  .en-word-text {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 36px;
+    font-weight: bold;
+    font-family: "Arial", sans-serif;
+    letter-spacing: 1px;
+    color: #0b5394;
+  }
 
+  .grid-2x2 {
+    width: 100%;
+    overflow: hidden;
+  }
   .math-card-wrap {
     float: left;
     width: 50%;
-    padding: 5px;
+    padding: 4px;
   }
   .math-item {
-    height: 142px;
-    line-height: 138px;
+    height: 150px;
     border: 2px solid #111111;
     border-radius: 10px;
     text-align: center;
-    font-size: 48px;
+    background-color: #ffffff;
+    padding: 8px 6px;
+  }
+  .math-eq {
+    font-size: 46px;
     font-weight: bold;
+    line-height: 1.25;
     letter-spacing: 2px;
     font-family: "Arial", sans-serif;
-    background-color: #ffffff;
+    margin-bottom: 8px;
   }
   .math-ans {
     color: #d92626;
+  }
+  .math-visual {
+    line-height: 30px;
+    min-height: 36px;
+    font-size: 24px;
+    font-weight: bold;
+    font-family: "Arial", sans-serif;
+  }
+  .dot {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    line-height: 22px;
+    border-radius: 50%;
+    margin: 0 2px;
+    vertical-align: middle;
+    text-align: center;
+  }
+  .dot-red {
+    background-color: #e62e2e;
+    border: 1.5px solid #991b1b;
+  }
+  .dot-green {
+    background-color: #28b800;
+    border: 1.5px solid #166534;
+  }
+  .dot-crossed {
+    background-color: #28b800;
+    border: 1.5px solid #166534;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 21px;
+  }
+  .vis-plus {
+    display: inline-block;
+    margin: 0 5px;
+    font-size: 26px;
+    font-weight: 900;
+    vertical-align: middle;
+    color: #111111;
   }
 </style>
 </head>
@@ -228,13 +332,13 @@
     <table class="cal-table">
       <thead>
         <tr>
-          <th class="sun">日</th>
-          <th>一</th>
-          <th>二</th>
-          <th>三</th>
-          <th>四</th>
-          <th>五</th>
-          <th>六</th>
+          <th class="sun"><span class="th-zh">日</span><span class="th-en">Sunday</span></th>
+          <th><span class="th-zh">一</span><span class="th-en">Monday</span></th>
+          <th><span class="th-zh">二</span><span class="th-en">Tuesday</span></th>
+          <th><span class="th-zh">三</span><span class="th-en">Wednesday</span></th>
+          <th><span class="th-zh">四</span><span class="th-en">Thursday</span></th>
+          <th><span class="th-zh">五</span><span class="th-en">Friday</span></th>
+          <th><span class="th-zh">六</span><span class="th-en">Saturday</span></th>
         </tr>
       </thead>
       <tbody id="cal-body"></tbody>
@@ -243,17 +347,17 @@
   </div>
 
   <div class="box-events">
-    <div class="section-title">Today's Event 今日活動</div>
+    <div class="section-title">Today's Events 今日活動</div>
     <div id="event-list"></div>
   </div>
 
   <div class="box-words">
-    <div class="section-title">中文認字 / 詞語</div>
-    <div class="grid-2x2" id="word-list"></div>
+    <div class="section-title">Words 認字/詞語</div>
+    <div class="grid-words" id="word-list"></div>
   </div>
 
   <div class="box-math">
-    <div class="section-title">20以內加減數</div>
+    <div class="section-title">Mathematics 數學</div>
     <div class="grid-2x2" id="math-list"></div>
   </div>
 </div>
@@ -269,9 +373,18 @@
   };
 
   var WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+  var EN_MONTHS = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
 
   function trimStr(s) {
     return (s || "").replace(/^\s+|\s+$/g, "");
+  }
+
+  function stripBOM(s) {
+    if (!s) return "";
+    return s.charCodeAt(0) === 0xFEFF ? s.slice(1) : s;
   }
 
   function pad2(n) {
@@ -284,7 +397,7 @@
 
   function parseCSV(text) {
     if (!text) return [];
-    text = text.replace(/^\uFEFF/, "");
+    text = stripBOM(text);
     var lines = text.split(/\r?\n/);
     var result = [];
     for (var i = 0; i < lines.length; i++) {
@@ -331,6 +444,11 @@
   }
 
   function renderEvents(list) {
+    if (!list || list.length === 0) {
+      document.getElementById("event-list").innerHTML =
+        '<div class="no-event-item">今天沒有任何活動<br>No events today</div>';
+      return;
+    }
     var eventHtml = "";
     for (var j = 0; j < list.length; j++) {
       eventHtml += '<div class="event-item"><span class="event-time">' +
@@ -339,30 +457,91 @@
     document.getElementById("event-list").innerHTML = eventHtml;
   }
 
-  function renderWords(items) {
+  function renderWords(zhItems, enItems) {
     var wordHtml = "";
-    for (var i = 0; i < items.length && i < 4; i++) {
-      wordHtml += '<div class="word-card-wrap"><div class="word-card"><div class="word-icon">' +
-        '<img src="' + items[i].image + '" alt="' + items[i].text + '"></div><div class="word-text">' + items[i].text + '</div></div></div>';
+    for (var i = 0; i < 4; i++) {
+      if (i < zhItems.length) {
+        wordHtml += '<div class="word-card-wrap"><div class="word-card"><div class="word-icon">' +
+          '<img src="' + zhItems[i].image + '" alt="' + zhItems[i].text + '"></div><div class="word-text">' + zhItems[i].text + '</div></div></div>';
+      } else {
+        wordHtml += '<div class="word-card-wrap"><div class="word-card"></div></div>';
+      }
+    }
+    for (var e = 0; e < 2; e++) {
+      var enObj = (e < enItems.length) ? enItems[e] : { image: "", text: "" };
+      var enImgHtml = enObj.image
+        ? '<div class="en-word-icon"><img src="' + enObj.image + '" alt="' + enObj.text + '"></div>'
+        : "";
+      wordHtml += '<div class="word-card-wrap"><div class="en-word-card">' +
+        enImgHtml +
+        '<div class="en-word-text">' + enObj.text + '</div>' +
+        '</div></div>';
     }
     document.getElementById("word-list").innerHTML = wordHtml;
   }
 
-  function evalMathExpr(lhs) {
-    var clean = trimStr(lhs);
-    var plusIdx = clean.indexOf("+");
+  function parseMathItem(item) {
+    var clean = trimStr(item);
+    var eqIdx = clean.indexOf("=");
+    var lhs = eqIdx !== -1 ? trimStr(clean.slice(0, eqIdx)) : clean;
+    var rhs = eqIdx !== -1 ? trimStr(clean.slice(eqIdx + 1)) : "";
+
+    var op = "";
+    var a = NaN;
+    var b = NaN;
+    var plusIdx = lhs.indexOf("+");
+    var minusIdx = lhs.indexOf("-");
+
     if (plusIdx !== -1) {
-      var a = parseInt(trimStr(clean.slice(0, plusIdx)), 10);
-      var b = parseInt(trimStr(clean.slice(plusIdx + 1)), 10);
-      if (!isNaN(a) && !isNaN(b)) return a + b;
+      op = "+";
+      a = parseInt(trimStr(lhs.slice(0, plusIdx)), 10);
+      b = parseInt(trimStr(lhs.slice(plusIdx + 1)), 10);
+      if ((rhs === "?" || rhs === "") && !isNaN(a) && !isNaN(b)) {
+        rhs = a + b;
+      }
+    } else if (minusIdx !== -1) {
+      op = "-";
+      a = parseInt(trimStr(lhs.slice(0, minusIdx)), 10);
+      b = parseInt(trimStr(lhs.slice(minusIdx + 1)), 10);
+      if ((rhs === "?" || rhs === "") && !isNaN(a) && !isNaN(b)) {
+        rhs = a - b;
+      }
     }
-    var minusIdx = clean.indexOf("-");
-    if (minusIdx !== -1) {
-      var c = parseInt(trimStr(clean.slice(0, minusIdx)), 10);
-      var d = parseInt(trimStr(clean.slice(minusIdx + 1)), 10);
-      if (!isNaN(c) && !isNaN(d)) return c - d;
+
+    return {
+      expr: eqIdx !== -1 ? (lhs + " = ") : lhs,
+      ans: rhs,
+      op: op,
+      a: a,
+      b: b
+    };
+  }
+
+  function buildMathVisual(qObj) {
+    if (isNaN(qObj.a) || isNaN(qObj.b)) return "";
+    var totalDots = qObj.op === "+" ? (qObj.a + qObj.b) : qObj.a;
+    var smallStyle = totalDots > 10 ? ' style="width:18px;height:18px;line-height:16px;font-size:16px;margin:0 1px;"' : '';
+    var html = "";
+
+    if (qObj.op === "+") {
+      for (var i = 0; i < qObj.a; i++) {
+        html += '<span class="dot dot-red"' + smallStyle + '></span>';
+      }
+      html += '<span class="vis-plus">+</span>';
+      for (var j = 0; j < qObj.b; j++) {
+        html += '<span class="dot dot-green"' + smallStyle + '></span>';
+      }
+    } else if (qObj.op === "-") {
+      var keepCount = qObj.a - qObj.b;
+      for (var k = 0; k < qObj.a; k++) {
+        if (k < keepCount) {
+          html += '<span class="dot dot-green"' + smallStyle + '></span>';
+        } else {
+          html += '<span class="dot dot-crossed"' + smallStyle + '>&#10005;</span>';
+        }
+      }
     }
-    return "";
+    return html;
   }
 
   function renderMath(rawItems) {
@@ -370,38 +549,23 @@
     for (var i = 0; i < rawItems.length && questions.length < 4; i++) {
       var item = trimStr(rawItems[i]);
       if (!item) continue;
-      var eqIdx = item.indexOf("=");
-      if (eqIdx !== -1) {
-        var lhs = trimStr(item.slice(0, eqIdx));
-        var rhs = trimStr(item.slice(eqIdx + 1));
-        if (rhs === "?" || rhs === "") {
-          rhs = evalMathExpr(lhs);
-        }
-        questions.push({ expr: lhs + " = ", ans: rhs });
-      } else {
-        questions.push({ expr: item, ans: "" });
-      }
+      questions.push(parseMathItem(item));
     }
 
     if (questions.length === 0) {
-      for (var k = 0; k < 4; k++) {
-        var isAdd = Math.random() > 0.5;
-        if (isAdd) {
-          var a = Math.floor(Math.random() * 15) + 1;
-          var b = Math.floor(Math.random() * (20 - a)) + 1;
-          questions.push({ expr: a + " + " + b + " = ", ans: a + b });
-        } else {
-          var c = Math.floor(Math.random() * 15) + 5;
-          var d = Math.floor(Math.random() * c) + 1;
-          questions.push({ expr: c + " - " + d + " = ", ans: c - d });
-        }
+      var defaults = ["3 + 2 = 5", "5 - 3 = 2", "4 + 3 = 7", "8 - 3 = 5"];
+      for (var k = 0; k < defaults.length; k++) {
+        questions.push(parseMathItem(defaults[k]));
       }
     }
 
     var mathHtml = "";
     for (var m = 0; m < questions.length && m < 4; m++) {
+      var visHtml = buildMathVisual(questions[m]);
       mathHtml += '<div class="math-card-wrap"><div class="math-item">' +
-        questions[m].expr + '<span class="math-ans">' + questions[m].ans + '</span></div></div>';
+        '<div class="math-eq">' + questions[m].expr + '<span class="math-ans">' + questions[m].ans + '</span></div>' +
+        '<div class="math-visual">' + visHtml + '</div>' +
+        '</div></div>';
     }
     document.getElementById("math-list").innerHTML = mathHtml;
   }
@@ -413,8 +577,7 @@
   var weekdayStr = WEEKDAYS[now.getDay()];
   var todayKey = formatKey(now);
 
-  // 1. 渲染月曆
-  document.getElementById("cal-title").innerHTML = year + "年 " + (month + 1) + "月";
+  document.getElementById("cal-title").innerHTML = year + "年" + (month + 1) + "月 " + EN_MONTHS[month];
   var firstDay = new Date(year, month, 1).getDay();
   var daysInMonth = new Date(year, month + 1, 0).getDate();
   var tbody = document.getElementById("cal-body");
@@ -440,58 +603,72 @@
   }
   tbody.innerHTML = html;
 
-  // 2. 渲染三行日期提示
   var yesterday = new Date(year, month, todayDate - 1);
   var tomorrow = new Date(year, month, todayDate + 1);
+  var yestWeekday = WEEKDAYS[yesterday.getDay()];
+  var tomWeekday = WEEKDAYS[tomorrow.getDay()];
+
   document.getElementById("date-sentence").innerHTML =
     '<div class="today-bold-line">今天是' + year + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日星期' + weekdayStr + '</div>' +
-    '<div class="sub-date-line">⬅️ 昨天是' + (yesterday.getMonth() + 1) + '月' + yesterday.getDate() + '日</div>' +
-    '<div class="sub-date-line">明天是' + (tomorrow.getMonth() + 1) + '月' + tomorrow.getDate() + '日 ➡️</div>';
+    '<div class="sub-date-line">&#11013;&#65039; 昨天是' + (yesterday.getMonth() + 1) + '月' + yesterday.getDate() + '日星期' + yestWeekday + '</div>' +
+    '<div class="sub-date-line">明天是' + (tomorrow.getMonth() + 1) + '月' + tomorrow.getDate() + '日星期' + tomWeekday + ' &#10145;&#65039;</div>';
 
-  // 先載入預設後備內容，再由 CSV 覆蓋
-  var fallbackEvents = [
-    { time: "09:00", title: "畫班 Drawing Class" },
-    { time: "11:00", title: "溜冰 Ice Skating" }
-  ];
-  var fallbackWords = [
+  var fallbackZhWords = [
     { image: "img/apple.png", text: "蘋果" },
     { image: "img/bus.png", text: "巴士" },
     { image: "img/train.webp", text: "火車" },
     { image: "img/rainbow.png", text: "彩虹" }
   ];
-  var fallbackMath = ["7 + 5 = 12", "14 - 6 = 8", "9 + 8 = 17", "18 - 9 = 9"];
+  var fallbackEnWords = [
+    { image: "img/apple.png", text: "Apple" },
+    { image: "img/bus.png", text: "School Bus" }
+  ];
+  var fallbackMath = ["3 + 2 = 5", "5 - 3 = 2", "4 + 3 = 7", "8 - 3 = 5"];
 
-  renderEvents(fallbackEvents);
-  renderWords(fallbackWords);
+  renderEvents([]);
+  renderWords(fallbackZhWords, fallbackEnWords);
   renderMath(fallbackMath);
 
-  // 3. 讀取 events.csv
   loadCSV("events.csv", function(rows) {
     var todayEvents = [];
-    var defaultEvents = [];
     for (var i = 1; i < rows.length; i++) {
       if (rows[i].length < 3) continue;
-      if (rows[i][0] === todayKey) {
+      if (trimStr(rows[i][0]) === todayKey) {
         todayEvents.push({ time: rows[i][1], title: rows[i][2] });
-      } else if (rows[i][0] === "default") {
-        defaultEvents.push({ time: rows[i][1], title: rows[i][2] });
       }
     }
-    var list = todayEvents.length > 0 ? todayEvents : defaultEvents;
-    if (list.length > 0) renderEvents(list);
+    renderEvents(todayEvents);
   });
 
-  // 4. 讀取 words.csv
   loadCSV("words.csv", function(rows) {
-    var items = [];
-    for (var i = 1; i < rows.length && items.length < 4; i++) {
+    var allRows = [];
+    for (var i = 1; i < rows.length; i++) {
       if (rows[i].length < 2) continue;
-      items.push({ image: rows[i][0], text: rows[i][1] });
+      var imgVal = trimStr(rows[i][0]);
+      var txtVal = trimStr(rows[i][1]);
+      if (!txtVal) continue;
+      allRows.push({ image: imgVal, text: txtVal });
     }
-    if (items.length > 0) renderWords(items);
+
+    var zhItems = [];
+    var enItems = [];
+    var isAsciiWord = /^[A-Za-z0-9\s'-]+$/;
+
+    for (var j = 0; j < allRows.length; j++) {
+      var r = allRows[j];
+      if (!isAsciiWord.test(r.text) && zhItems.length < 4) {
+        zhItems.push({ image: r.image || "img/apple.png", text: r.text });
+      } else if (isAsciiWord.test(r.text) && enItems.length < 2) {
+        var defaultEnImg = enItems.length === 0 ? "img/apple.png" : "img/bus.png";
+        enItems.push({ image: r.image || defaultEnImg, text: r.text });
+      }
+    }
+
+    var finalZh = zhItems.length > 0 ? zhItems : fallbackZhWords;
+    var finalEn = enItems.length > 0 ? enItems : fallbackEnWords;
+    renderWords(finalZh, finalEn);
   });
 
-  // 5. 讀取 math.csv
   loadCSV("math.csv", function(rows) {
     var rawItems = [];
     for (var i = 1; i < rows.length && rawItems.length < 4; i++) {
