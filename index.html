@@ -19,7 +19,6 @@
     font-family: "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang HK", sans-serif;
   }
 
-  /* 外框與四宮格橫向佈局（1280 x 800） */
   .board {
     position: relative;
     width: 1280px;
@@ -27,7 +26,6 @@
     border: 4px solid #111111;
   }
 
-  /* 左上：月曆（寬 600px，高 530px）- 柔和淡藍色背景 */
   .box-calendar {
     position: absolute;
     top: 0;
@@ -40,7 +38,6 @@
     padding: 10px 16px;
   }
 
-  /* 左下：今日活動（寬 600px，高 262px）- 柔和淡黃色背景 */
   .box-events {
     position: absolute;
     top: 530px;
@@ -52,7 +49,6 @@
     padding: 10px 16px;
   }
 
-  /* 右上：中文認字（寬 672px，高 400px）- 柔和淡綠色背景 */
   .box-words {
     position: absolute;
     top: 0;
@@ -64,7 +60,6 @@
     padding: 12px 16px;
   }
 
-  /* 右下：20以內加減數（寬 672px，高 392px）- 柔和淡粉橘色背景 */
   .box-math {
     position: absolute;
     top: 400px;
@@ -84,7 +79,6 @@
     padding-bottom: 4px;
   }
 
-  /* 月曆表格 Solid Grid Line Style */
   .cal-header {
     font-size: 28px;
     font-weight: bold;
@@ -149,7 +143,6 @@
     color: #222222;
   }
 
-  /* 左下：今日活動 */
   .event-item {
     font-size: 27px;
     font-weight: bold;
@@ -166,7 +159,6 @@
     margin-right: 12px;
   }
 
-  /* 右上：中文認字（2x2 網格排列，純圖檔） */
   .grid-2x2 {
     width: 100%;
     overflow: hidden;
@@ -206,7 +198,6 @@
     letter-spacing: 4px;
   }
 
-  /* 右下：加減數（2x2 網格排列，含答案） */
   .math-card-wrap {
     float: left;
     width: 50%;
@@ -232,7 +223,6 @@
 <body>
 
 <div class="board">
-  <!-- 左上：香港當月月曆 -->
   <div class="box-calendar">
     <div class="cal-header" id="cal-title">Calendar</div>
     <table class="cal-table">
@@ -252,19 +242,16 @@
     <div class="date-sentence" id="date-sentence"></div>
   </div>
 
-  <!-- 左下：今日活動 -->
   <div class="box-events">
     <div class="section-title">Today's Event 今日活動</div>
     <div id="event-list"></div>
   </div>
 
-  <!-- 右上：中文認字/詞語 -->
   <div class="box-words">
     <div class="section-title">中文認字 / 詞語</div>
     <div class="grid-2x2" id="word-list"></div>
   </div>
 
-  <!-- 右下：20以內加減數 -->
   <div class="box-math">
     <div class="section-title">20以內加減數</div>
     <div class="grid-2x2" id="math-list"></div>
@@ -273,7 +260,6 @@
 
 <script>
 (function() {
-  // 2026-2027 香港公眾假期簡表 (YYYY-MM-DD)
   var HK_HOLIDAYS = {
     "2026-12-25": true, "2026-12-26": true,
     "2027-01-01": true, "2027-02-06": true, "2027-02-08": true, "2027-02-09": true,
@@ -284,6 +270,10 @@
 
   var WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
+  function trimStr(s) {
+    return (s || "").replace(/^\s+|\s+$/g, "");
+  }
+
   function pad2(n) {
     return n < 10 ? "0" + n : "" + n;
   }
@@ -292,15 +282,13 @@
     return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
   }
 
-  // ES5 兼容 CSV 解析器（支援 UTF-8 BOM 及基本雙引號）
   function parseCSV(text) {
     if (!text) return [];
-    text = text.replace(/^﻿/, "");
-    var lines = text.split(/?
-/);
+    text = text.replace(/^\uFEFF/, "");
+    var lines = text.split(/\r?\n/);
     var result = [];
     for (var i = 0; i < lines.length; i++) {
-      var line = lines[i].replace(/^\s+|\s+$/g, "");
+      var line = trimStr(lines[i]);
       if (!line) continue;
       var row = [];
       var cur = "";
@@ -309,34 +297,113 @@
         var ch = line.charAt(c);
         if (ch === '"') {
           inQuotes = !inQuotes;
-        } else if (ch === ',' && !inQuotes) {
-          row.push(cur.replace(/^\s+|\s+$/g, ""));
+        } else if (ch === "," && !inQuotes) {
+          row.push(trimStr(cur));
           cur = "";
         } else {
           cur += ch;
         }
       }
-      row.push(cur.replace(/^\s+|\s+$/g, ""));
+      row.push(trimStr(cur));
       result.push(row);
     }
     return result;
   }
 
-  // 使用 XMLHttpRequest 讀取 CSV（附時間戳避免 Android 6 WebView 快取）
   function loadCSV(url, callback) {
-    var xhr = new XMLHttpRequest();
-    var sep = url.indexOf("?") === -1 ? "?" : "&";
-    xhr.open("GET", url + sep + "_t=" + new Date().getTime(), true);
-    xhr.onreadystatechange = function() {
-      if (xhr.readyState === 4) {
-        if (xhr.status === 200 || xhr.status === 0) {
-          callback(parseCSV(xhr.responseText));
+    try {
+      var xhr = new XMLHttpRequest();
+      var sep = url.indexOf("?") === -1 ? "?" : "&";
+      xhr.open("GET", url + sep + "_t=" + new Date().getTime(), true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+          if ((xhr.status === 200 || xhr.status === 0) && xhr.responseText) {
+            callback(parseCSV(xhr.responseText));
+          } else {
+            callback([]);
+          }
+        }
+      };
+      xhr.send();
+    } catch (e) {
+      callback([]);
+    }
+  }
+
+  function renderEvents(list) {
+    var eventHtml = "";
+    for (var j = 0; j < list.length; j++) {
+      eventHtml += '<div class="event-item"><span class="event-time">' +
+        list[j].time + '</span>' + list[j].title + '</div>';
+    }
+    document.getElementById("event-list").innerHTML = eventHtml;
+  }
+
+  function renderWords(items) {
+    var wordHtml = "";
+    for (var i = 0; i < items.length && i < 4; i++) {
+      wordHtml += '<div class="word-card-wrap"><div class="word-card"><div class="word-icon">' +
+        '<img src="' + items[i].image + '" alt="' + items[i].text + '"></div><div class="word-text">' + items[i].text + '</div></div></div>';
+    }
+    document.getElementById("word-list").innerHTML = wordHtml;
+  }
+
+  function evalMathExpr(lhs) {
+    var clean = trimStr(lhs);
+    var plusIdx = clean.indexOf("+");
+    if (plusIdx !== -1) {
+      var a = parseInt(trimStr(clean.slice(0, plusIdx)), 10);
+      var b = parseInt(trimStr(clean.slice(plusIdx + 1)), 10);
+      if (!isNaN(a) && !isNaN(b)) return a + b;
+    }
+    var minusIdx = clean.indexOf("-");
+    if (minusIdx !== -1) {
+      var c = parseInt(trimStr(clean.slice(0, minusIdx)), 10);
+      var d = parseInt(trimStr(clean.slice(minusIdx + 1)), 10);
+      if (!isNaN(c) && !isNaN(d)) return c - d;
+    }
+    return "";
+  }
+
+  function renderMath(rawItems) {
+    var questions = [];
+    for (var i = 0; i < rawItems.length && questions.length < 4; i++) {
+      var item = trimStr(rawItems[i]);
+      if (!item) continue;
+      var eqIdx = item.indexOf("=");
+      if (eqIdx !== -1) {
+        var lhs = trimStr(item.slice(0, eqIdx));
+        var rhs = trimStr(item.slice(eqIdx + 1));
+        if (rhs === "?" || rhs === "") {
+          rhs = evalMathExpr(lhs);
+        }
+        questions.push({ expr: lhs + " = ", ans: rhs });
+      } else {
+        questions.push({ expr: item, ans: "" });
+      }
+    }
+
+    if (questions.length === 0) {
+      for (var k = 0; k < 4; k++) {
+        var isAdd = Math.random() > 0.5;
+        if (isAdd) {
+          var a = Math.floor(Math.random() * 15) + 1;
+          var b = Math.floor(Math.random() * (20 - a)) + 1;
+          questions.push({ expr: a + " + " + b + " = ", ans: a + b });
         } else {
-          callback([]);
+          var c = Math.floor(Math.random() * 15) + 5;
+          var d = Math.floor(Math.random() * c) + 1;
+          questions.push({ expr: c + " - " + d + " = ", ans: c - d });
         }
       }
-    };
-    xhr.send();
+    }
+
+    var mathHtml = "";
+    for (var m = 0; m < questions.length && m < 4; m++) {
+      mathHtml += '<div class="math-card-wrap"><div class="math-item">' +
+        questions[m].expr + '<span class="math-ans">' + questions[m].ans + '</span></div></div>';
+    }
+    document.getElementById("math-list").innerHTML = mathHtml;
   }
 
   var now = new Date();
@@ -381,92 +448,56 @@
     '<div class="sub-date-line">⬅️ 昨天是' + (yesterday.getMonth() + 1) + '月' + yesterday.getDate() + '日</div>' +
     '<div class="sub-date-line">明天是' + (tomorrow.getMonth() + 1) + '月' + tomorrow.getDate() + '日 ➡️</div>';
 
-  // 3. 讀取 events.csv 渲染今日活動
+  // 先載入預設後備內容，再由 CSV 覆蓋
+  var fallbackEvents = [
+    { time: "09:00", title: "畫班 Drawing Class" },
+    { time: "11:00", title: "溜冰 Ice Skating" }
+  ];
+  var fallbackWords = [
+    { image: "img/apple.png", text: "蘋果" },
+    { image: "img/bus.png", text: "巴士" },
+    { image: "img/train.webp", text: "火車" },
+    { image: "img/rainbow.png", text: "彩虹" }
+  ];
+  var fallbackMath = ["7 + 5 = 12", "14 - 6 = 8", "9 + 8 = 17", "18 - 9 = 9"];
+
+  renderEvents(fallbackEvents);
+  renderWords(fallbackWords);
+  renderMath(fallbackMath);
+
+  // 3. 讀取 events.csv
   loadCSV("events.csv", function(rows) {
     var todayEvents = [];
     var defaultEvents = [];
-    // 跳過標題列 (row 0: date,time,title)
     for (var i = 1; i < rows.length; i++) {
       if (rows[i].length < 3) continue;
-      var dStr = rows[i][0];
-      var tStr = rows[i][1];
-      var titleStr = rows[i][2];
-      if (dStr === todayKey) {
-        todayEvents.push({ time: tStr, title: titleStr });
-      } else if (dStr === "default") {
-        defaultEvents.push({ time: tStr, title: titleStr });
+      if (rows[i][0] === todayKey) {
+        todayEvents.push({ time: rows[i][1], title: rows[i][2] });
+      } else if (rows[i][0] === "default") {
+        defaultEvents.push({ time: rows[i][1], title: rows[i][2] });
       }
     }
     var list = todayEvents.length > 0 ? todayEvents : defaultEvents;
-    var eventHtml = "";
-    for (var j = 0; j < list.length; j++) {
-      eventHtml += '<div class="event-item"><span class="event-time">' +
-        list[j].time + '</span>' + list[j].title + '</div>';
-    }
-    document.getElementById("event-list").innerHTML = eventHtml;
+    if (list.length > 0) renderEvents(list);
   });
 
-  // 4. 讀取 words.csv 渲染中文認字
+  // 4. 讀取 words.csv
   loadCSV("words.csv", function(rows) {
-    var wordHtml = "";
-    var count = 0;
-    // 跳過標題列 (row 0: image,text)
-    for (var i = 1; i < rows.length && count < 4; i++) {
+    var items = [];
+    for (var i = 1; i < rows.length && items.length < 4; i++) {
       if (rows[i].length < 2) continue;
-      var imgSrc = rows[i][0];
-      var textStr = rows[i][1];
-      wordHtml += '<div class="word-card-wrap"><div class="word-card"><div class="word-icon">' +
-        '<img src="' + imgSrc + '" alt="' + textStr + '"></div><div class="word-text">' + textStr + '</div></div></div>';
-      count++;
+      items.push({ image: rows[i][0], text: rows[i][1] });
     }
-    document.getElementById("word-list").innerHTML = wordHtml;
+    if (items.length > 0) renderWords(items);
   });
 
-  // 5. 讀取 math.csv 渲染 20 以內加減數（若檔案為空則自動隨機出題）
+  // 5. 讀取 math.csv
   loadCSV("math.csv", function(rows) {
-    var questions = [];
-    // 跳過標題列 (row 0: question)
-    for (var i = 1; i < rows.length && questions.length < 4; i++) {
-      var item = rows[i][0];
-      if (!item) continue;
-      var parts = item.split("=");
-      if (parts.length === 2) {
-        var lhs = parts[0].replace(/^\s+|\s+$/g, "");
-        var rhs = parts[1].replace(/^\s+|\s+$/g, "");
-        if (rhs === "?" || rhs === "") {
-          var mAdd = lhs.match(/^(\d+)\s*\+\s*(\d+)$/);
-          var mSub = lhs.match(/^(\d+)\s*\-\s*(\d+)$/);
-          if (mAdd) rhs = parseInt(mAdd[1], 10) + parseInt(mAdd[2], 10);
-          else if (mSub) rhs = parseInt(mSub[1], 10) - parseInt(mSub[2], 10);
-        }
-        questions.push({ expr: lhs + " = ", ans: rhs });
-      } else {
-        questions.push({ expr: item, ans: "" });
-      }
+    var rawItems = [];
+    for (var i = 1; i < rows.length && rawItems.length < 4; i++) {
+      if (rows[i][0]) rawItems.push(rows[i][0]);
     }
-
-    // 若 math.csv 沒有題目，自動隨機生成 4 題 20 以內加減數
-    if (questions.length === 0) {
-      for (var k = 0; k < 4; k++) {
-        var isAdd = Math.random() > 0.5;
-        if (isAdd) {
-          var a = Math.floor(Math.random() * 15) + 1;
-          var b = Math.floor(Math.random() * (20 - a)) + 1;
-          questions.push({ expr: a + " + " + b + " = ", ans: a + b });
-        } else {
-          var c = Math.floor(Math.random() * 15) + 5;
-          var d = Math.floor(Math.random() * c) + 1;
-          questions.push({ expr: c + " - " + d + " = ", ans: c - d });
-        }
-      }
-    }
-
-    var mathHtml = "";
-    for (var m = 0; m < questions.length && m < 4; m++) {
-      mathHtml += '<div class="math-card-wrap"><div class="math-item">' +
-        questions[m].expr + '<span class="math-ans">' + questions[m].ans + '</span></div></div>';
-    }
-    document.getElementById("math-list").innerHTML = mathHtml;
+    if (rawItems.length > 0) renderMath(rawItems);
   });
 })();
 </script>
