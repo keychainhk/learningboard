@@ -215,7 +215,7 @@
     background-color: #ffffff;
     cursor: pointer;
   }
-  .word-card:active, .en-word-card:active {
+  .word-card:active, .en-word-card:active, .math-item:active {
     background-color: #fff3b0;
   }
   .word-icon {
@@ -294,7 +294,7 @@
     width: 14px;
   }
 
-  /* 認字點擊放大 Popup 視窗 */
+  /* 認字與算數通用點擊放大 Popup 視窗 */
   .word-popup-overlay {
     display: none;
     position: fixed;
@@ -320,7 +320,7 @@
     width: 1220px;
     height: 730px;
     background-color: #ffffff;
-    border: 8px solid #111111;
+    border: 8px solid #FF0000;
     border-radius: 28px;
     padding: 16px 24px;
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
@@ -354,7 +354,7 @@
   }
   .word-popup-box.is-en {
     background-color: #f4fbf6;
-    border-color: #0b5394;
+    border-color: #0000FF;
   }
   .word-popup-box.is-en .word-popup-icon {
     width: 240px;
@@ -389,6 +389,93 @@
     width: 36px;
   }
 
+  /* 算數放大 Popup 專用樣式（特大字體與圓點） */
+  .word-popup-box.is-math {
+    background-color: #fff8f7;
+    border-color: #00FF00;
+    padding: 18px 14px;
+  }
+  .math-popup-content {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: center;
+    width: 100%;
+  }
+  .math-popup-eq {
+    font-size: 245px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 2px;
+    font-family: "Arial", sans-serif;
+    margin-bottom: 34px;
+    color: #111111;
+    white-space: nowrap;
+  }
+  .math-popup-visual {
+    min-height: 155px;
+    line-height: 145px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .pop-dot {
+    display: inline-block;
+    width: 102px;
+    height: 102px;
+    line-height: 92px;
+    border-radius: 50%;
+    margin: 0 5px;
+    vertical-align: middle;
+    text-align: center;
+    font-family: "Arial", sans-serif;
+    font-size: 92px;
+    font-weight: 900;
+    opacity: 0;
+    transform: translateY(24px) scale(0.6);
+    transition: opacity 0.24s ease-out, transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .pop-dot.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .pop-dot.active-step {
+    transform: translateY(-14px) scale(1.15);
+    box-shadow: 0 0 0 9px #ffe066;
+  }
+  .pop-dot-red {
+    background-color: #e62e2e;
+    border: 5px solid #991b1b;
+  }
+  .pop-dot-green {
+    background-color: #28b800;
+    border: 5px solid #166534;
+  }
+  .pop-dot-crossed {
+    background-color: #28b800;
+    border: 5px solid #166534;
+    color: #e62e2e;
+    text-shadow: 0 0 5px #ffffff, 0 0 5px #ffffff, 0 0 5px #ffffff;
+  }
+  .pop-vis-plus {
+    display: inline-block;
+    margin: 0 12px;
+    font-size: 105px;
+    font-weight: 900;
+    vertical-align: middle;
+    color: #111111;
+    font-family: "Arial", sans-serif;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.24s ease-out, transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+  .pop-vis-plus.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .pop-vis-plus.active-step {
+    color: #d92626;
+    transform: scale(1.22);
+  }
+
   /* 右下：數學（數字更大 + 圓點加大 + 用盡全個框） */
   .grid-2x2 {
     width: 100%;
@@ -406,6 +493,7 @@
     text-align: center;
     background-color: #ffffff;
     padding: 6px 4px;
+    cursor: pointer;
   }
   .math-eq {
     font-size: 68px;
@@ -509,11 +597,11 @@
   </div>
 </div>
 
-<!-- 認字放大 Popup -->
+<!-- 認字與算數放大 Popup -->
 <div class="word-popup-overlay" id="word-popup">
   <div class="word-popup-cell">
     <div class="word-popup-box" id="word-popup-box">
-      <div class="word-popup-inner">
+      <div class="word-popup-inner" id="word-popup-inner">
         <div class="word-popup-icon" id="word-popup-icon"></div>
         <div class="word-popup-text" id="word-popup-text"></div>
       </div>
@@ -539,6 +627,7 @@
 
   var spellingTimer = null;
   var popupSpellingTimer = null;
+  var popupMathTimer = null;
   var popupAutoCloseTimer = null;
 
   function trimStr(s) {
@@ -580,15 +669,32 @@
     return html;
   }
 
-  function stopPopupSpelling() {
+  function stopPopupAnimations() {
     if (popupSpellingTimer) {
       clearTimeout(popupSpellingTimer);
       popupSpellingTimer = null;
     }
+    if (popupMathTimer) {
+      clearTimeout(popupMathTimer);
+      popupMathTimer = null;
+    }
+  }
+
+  function restoreWordPopupLayout() {
+    var innerEl = document.getElementById("word-popup-inner");
+    if (!innerEl) return;
+    if (!document.getElementById("word-popup-text")) {
+      innerEl.innerHTML =
+        '<div class="word-popup-icon" id="word-popup-icon"></div>' +
+        '<div class="word-popup-text" id="word-popup-text"></div>';
+    }
   }
 
   function startPopupSpellingLoop(totalChars) {
-    stopPopupSpelling();
+    if (popupSpellingTimer) {
+      clearTimeout(popupSpellingTimer);
+      popupSpellingTimer = null;
+    }
     var textEl = document.getElementById("word-popup-text");
     if (!textEl) return;
 
@@ -643,14 +749,16 @@
     if (!text) return;
     var overlay = document.getElementById("word-popup");
     var box = document.getElementById("word-popup-box");
-    var iconEl = document.getElementById("word-popup-icon");
-    var textEl = document.getElementById("word-popup-text");
 
     if (popupAutoCloseTimer) {
       clearTimeout(popupAutoCloseTimer);
       popupAutoCloseTimer = null;
     }
-    stopPopupSpelling();
+    stopPopupAnimations();
+    restoreWordPopupLayout();
+
+    var iconEl = document.getElementById("word-popup-icon");
+    var textEl = document.getElementById("word-popup-text");
 
     if (image) {
       iconEl.style.display = "table-cell";
@@ -692,8 +800,143 @@
     }, 10000);
   }
 
+  function openMathPopup(qObj) {
+    if (!qObj) return;
+    var overlay = document.getElementById("word-popup");
+    var box = document.getElementById("word-popup-box");
+    var innerEl = document.getElementById("word-popup-inner");
+
+    if (popupAutoCloseTimer) {
+      clearTimeout(popupAutoCloseTimer);
+      popupAutoCloseTimer = null;
+    }
+    stopPopupAnimations();
+
+    box.className = "word-popup-box is-math";
+    var eqHtml = buildMathEquation(qObj);
+
+    var totalDots = 0;
+    if (!isNaN(qObj.a) && !isNaN(qObj.b)) {
+      totalDots = qObj.op === "+" ? (qObj.a + qObj.b) : qObj.a;
+    }
+
+    var dotInlineStyle = "";
+    var plusInlineStyle = "";
+    if (totalDots > 15) {
+      dotInlineStyle = ' style="width:56px;height:56px;line-height:48px;font-size:48px;margin:0 2.5px;"';
+      plusInlineStyle = ' style="font-size:62px;margin:0 6px;"';
+    } else if (totalDots > 10) {
+      dotInlineStyle = ' style="width:74px;height:74px;line-height:66px;font-size:66px;margin:0 3.5px;"';
+      plusInlineStyle = ' style="font-size:80px;margin:0 8px;"';
+    }
+
+    var visHtml = "";
+    if (!isNaN(qObj.a) && !isNaN(qObj.b)) {
+      if (qObj.op === "+") {
+        for (var i = 0; i < qObj.a; i++) {
+          visHtml += '<span class="pop-dot pop-dot-red js-math-step"' + dotInlineStyle + '></span>';
+        }
+        visHtml += '<span class="pop-vis-plus js-math-step"' + plusInlineStyle + '>+</span>';
+        for (var j = 0; j < qObj.b; j++) {
+          visHtml += '<span class="pop-dot pop-dot-green js-math-step"' + dotInlineStyle + '></span>';
+        }
+      } else if (qObj.op === "-") {
+        for (var k = 0; k < qObj.a; k++) {
+          visHtml += '<span class="pop-dot pop-dot-green visible js-sub-dot"' + dotInlineStyle + '></span>';
+        }
+      }
+    }
+
+    innerEl.innerHTML =
+      '<div class="math-popup-content">' +
+      '<div class="math-popup-eq">' + eqHtml + '</div>' +
+      '<div class="math-popup-visual">' + visHtml + '</div>' +
+      '</div>';
+
+    var eqEl = innerEl.querySelector(".math-popup-eq");
+    var fullTextLen = (qObj.lhs + (qObj.hasEq ? " = " + qObj.ans : "")).length;
+    if (eqEl) {
+      if (fullTextLen >= 11) {
+        eqEl.style.fontSize = "190px";
+      } else if (fullTextLen >= 9) {
+        eqEl.style.fontSize = "220px";
+      } else {
+        eqEl.style.fontSize = "245px";
+      }
+    }
+
+    overlay.classList.add("show");
+
+    if (!isNaN(qObj.a) && !isNaN(qObj.b)) {
+      if (qObj.op === "+") {
+        var steps = innerEl.querySelectorAll(".js-math-step");
+        var stepIdx = 0;
+        var addDelay = 420;
+
+        function tickAdd() {
+          for (var s = 0; s < steps.length; s++) {
+            if (s < stepIdx) {
+              steps[s].classList.add("visible");
+              if (s === stepIdx - 1) {
+                steps[s].classList.add("active-step");
+              } else {
+                steps[s].classList.remove("active-step");
+              }
+            }
+          }
+
+          if (stepIdx < steps.length) {
+            stepIdx++;
+            popupMathTimer = setTimeout(tickAdd, addDelay);
+          } else {
+            popupMathTimer = setTimeout(function() {
+              for (var m = 0; m < steps.length; m++) {
+                steps[m].classList.remove("active-step");
+              }
+              popupMathTimer = null;
+            }, 450);
+          }
+        }
+
+        popupMathTimer = setTimeout(tickAdd, 220);
+      } else if (qObj.op === "-") {
+        var dots = innerEl.querySelectorAll(".js-sub-dot");
+        var total = dots.length;
+        var toCross = Math.min(qObj.b, total);
+        var crossedCount = 0;
+        var subDelay = 480;
+
+        function tickSub() {
+          for (var d = 0; d < dots.length; d++) {
+            dots[d].classList.remove("active-step");
+          }
+          if (crossedCount < toCross) {
+            var targetIdx = total - 1 - crossedCount;
+            var targetDot = dots[targetIdx];
+            if (targetDot) {
+              targetDot.className = "pop-dot pop-dot-crossed visible active-step js-sub-dot";
+              targetDot.innerHTML = "&#10005;";
+            }
+            crossedCount++;
+            popupMathTimer = setTimeout(tickSub, subDelay);
+          } else {
+            popupMathTimer = null;
+          }
+        }
+
+        if (toCross > 0) {
+          popupMathTimer = setTimeout(tickSub, 550);
+        }
+      }
+    }
+
+    popupAutoCloseTimer = setTimeout(function() {
+      closeWordPopup();
+    }, 10000);
+  }
+
   function closeWordPopup() {
-    stopPopupSpelling();
+    stopPopupAnimations();
     var overlay = document.getElementById("word-popup");
     if (overlay) {
       overlay.classList.remove("show");
@@ -999,12 +1242,30 @@
     for (var m = 0; m < questions.length && m < 4; m++) {
       var eqHtml = buildMathEquation(questions[m]);
       var visHtml = buildMathVisual(questions[m]);
-      mathHtml += '<div class="math-card-wrap"><div class="math-item">' +
+      mathHtml += '<div class="math-card-wrap"><div class="math-item js-math-trigger" data-idx="' + m + '">' +
         '<div class="math-eq">' + eqHtml + '</div>' +
         '<div class="math-visual">' + visHtml + '</div>' +
         '</div></div>';
     }
-    document.getElementById("math-list").innerHTML = mathHtml;
+
+    var mathListEl = document.getElementById("math-list");
+    mathListEl.innerHTML = mathHtml;
+
+    var mathCards = mathListEl.querySelectorAll(".js-math-trigger");
+    for (var n = 0; n < mathCards.length; n++) {
+      (function(cardEl) {
+        function handleMathTrigger(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var qIdx = parseInt(cardEl.getAttribute("data-idx"), 10);
+          if (!isNaN(qIdx) && questions[qIdx]) {
+            openMathPopup(questions[qIdx]);
+          }
+        }
+        cardEl.addEventListener("click", handleMathTrigger);
+        cardEl.addEventListener("touchstart", handleMathTrigger);
+      })(mathCards[n]);
+    }
   }
 
   var now = new Date();
