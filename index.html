@@ -68,7 +68,7 @@
     width: 680px;
     height: 410px;
     background-color: #a4deb4;
-    padding: 10px 14px;
+    padding: 7px 10px;
   }
 
   .box-math {
@@ -78,16 +78,16 @@
     width: 680px;
     height: 390px;
     background-color: #ebc3bc;
-    padding: 10px 14px;
+    padding: 7px 10px;
   }
 
   .section-title {
-    font-size: 26px;
+    font-size: 25px;
     font-weight: bold;
-    margin-bottom: 8px;
+    margin-bottom: 5px;
     letter-spacing: 1px;
     border-bottom: 2px solid #111111;
-    padding-bottom: 3px;
+    padding-bottom: 2px;
   }
 
   .cal-header {
@@ -194,6 +194,7 @@
     text-align: center;
   }
 
+  /* 右上：認字／詞語（中文貼邊放大 + 英文串字動畫） */
   .grid-words {
     width: 100%;
     overflow: hidden;
@@ -201,26 +202,26 @@
   .word-card-wrap {
     float: left;
     width: 50%;
-    padding: 4px;
+    padding: 3px;
   }
   .word-card {
     display: table;
     width: 100%;
-    height: 112px;
+    height: 115px;
     border: 2px solid #111111;
     border-radius: 10px;
-    padding: 0 10px;
+    padding: 0 4px;
     background-color: #ffffff;
   }
   .word-icon {
     display: table-cell;
-    width: 92px;
+    width: 74px;
     vertical-align: middle;
     text-align: center;
   }
   .word-icon img {
-    width: 82px;
-    height: 82px;
+    width: 68px;
+    height: 68px;
     object-fit: contain;
     vertical-align: middle;
   }
@@ -228,28 +229,30 @@
     display: table-cell;
     vertical-align: middle;
     text-align: center;
-    font-size: 58px;
-    font-weight: normal;
-    letter-spacing: 4px;
+    font-size: 100px;
+    
+    line-height: 1;
+    letter-spacing: 0;
+    padding-right: 2px;
   }
   .en-word-card {
     display: table;
     width: 100%;
-    height: 78px;
+    height: 82px;
     border: 2px solid #111111;
     border-radius: 10px;
-    padding: 0 10px;
+    padding: 0 6px;
     background-color: #f4fbf6;
   }
   .en-word-icon {
     display: table-cell;
-    width: 72px;
+    width: 64px;
     vertical-align: middle;
     text-align: center;
   }
   .en-word-icon img {
-    width: 58px;
-    height: 58px;
+    width: 54px;
+    height: 54px;
     object-fit: contain;
     vertical-align: middle;
   }
@@ -257,13 +260,36 @@
     display: table-cell;
     vertical-align: middle;
     text-align: center;
-    font-size: 60px;
+    font-size: 52px;
     font-weight: bold;
     font-family: "Century Gothic", "Futura", "Tw Cen MT", sans-serif;
     letter-spacing: 1px;
     color: #0b5394;
+    white-space: nowrap;
+  }
+  .spell-letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(12px) scale(0.75);
+    transition: opacity 0.22s ease-out, transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease, background-color 0.2s ease;
+    border-radius: 6px;
+    padding: 0 1px;
+  }
+  .spell-letter.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .spell-letter.active-char {
+    color: #d92626;
+    background-color: #fff3b0;
+    transform: translateY(-4px) scale(1.16);
+  }
+  .spell-space {
+    display: inline-block;
+    width: 14px;
   }
 
+  /* 右下：數學（數字更大 + 圓點加大 + 用盡全個框） */
   .grid-2x2 {
     width: 100%;
     overflow: hidden;
@@ -271,23 +297,23 @@
   .math-card-wrap {
     float: left;
     width: 50%;
-    padding: 4px;
+    padding: 3px;
   }
   .math-item {
-    height: 150px;
+    height: 168px;
     border: 2px solid #111111;
     border-radius: 10px;
     text-align: center;
     background-color: #ffffff;
-    padding: 6px 6px;
+    padding: 6px 4px;
   }
   .math-eq {
-    font-size: 58px;
+    font-size: 68px;
     font-weight: bold;
-    line-height: 1.15;
-    letter-spacing: 2px;
+    line-height: 1.05;
+    letter-spacing: 1px;
     font-family: "Arial", sans-serif;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
     color: #111111;
   }
   .num-red {
@@ -300,17 +326,17 @@
     color: #111111;
   }
   .math-visual {
-    line-height: 28px;
-    min-height: 32px;
-    font-size: 24px;
+    line-height: 36px;
+    min-height: 40px;
+    font-size: 28px;
     font-weight: bold;
     font-family: "Arial", sans-serif;
   }
   .dot {
     display: inline-block;
-    width: 24px;
-    height: 24px;
-    line-height: 22px;
+    width: 32px;
+    height: 32px;
+    line-height: 30px;
     border-radius: 50%;
     margin: 0 2px;
     vertical-align: middle;
@@ -318,25 +344,25 @@
   }
   .dot-red {
     background-color: #e62e2e;
-    border: 1.5px solid #991b1b;
+    border: 2px solid #991b1b;
   }
   .dot-green {
     background-color: #28b800;
-    border: 1.5px solid #166534;
+    border: 2px solid #166534;
   }
   .dot-crossed {
     background-color: #28b800;
-    border: 1.5px solid #166534;
+    border: 2px solid #166534;
     color: #e62e2e;
-    font-size: 23px;
+    font-size: 28px;
     font-weight: 900;
-    line-height: 21px;
+    line-height: 28px;
     text-shadow: 0 0 2px #ffffff, 0 0 2px #ffffff;
   }
   .vis-plus {
     display: inline-block;
-    margin: 0 5px;
-    font-size: 26px;
+    margin: 0 6px;
+    font-size: 32px;
     font-weight: 900;
     vertical-align: middle;
     color: #111111;
@@ -399,6 +425,8 @@
     "July", "August", "September", "October", "November", "December"
   ];
 
+  var spellingTimer = null;
+
   function trimStr(s) {
     return (s || "").replace(/^\s+|\s+$/g, "");
   }
@@ -414,6 +442,14 @@
 
   function formatKey(d) {
     return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function escapeHtml(s) {
+    return (s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function updateClock() {
@@ -494,12 +530,85 @@
     document.getElementById("event-list").innerHTML = eventHtml;
   }
 
+  function buildSpellingHtml(text, cardIdx) {
+    var html = "";
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (ch === " ") {
+        html += '<span class="spell-space"></span>';
+      } else {
+        html += '<span class="spell-letter" data-card="' + cardIdx + '" data-idx="' + i + '">' + escapeHtml(ch) + '</span>';
+      }
+    }
+    return html;
+  }
+
+  function startSpellingLoop() {
+    if (spellingTimer) {
+      clearTimeout(spellingTimer);
+      spellingTimer = null;
+    }
+
+    var letters = document.querySelectorAll(".spell-letter");
+    if (!letters || letters.length === 0) return;
+
+    var maxPerCard = [0, 0];
+    for (var i = 0; i < letters.length; i++) {
+      var c = parseInt(letters[i].getAttribute("data-card"), 10);
+      var idx = parseInt(letters[i].getAttribute("data-idx"), 10);
+      letters[i].className = "spell-letter";
+      if (c === 0 || c === 1) {
+        if (idx + 1 > maxPerCard[c]) maxPerCard[c] = idx + 1;
+      }
+    }
+
+    var totalSteps = Math.max(maxPerCard[0], maxPerCard[1]);
+    var stepDelay = 320;
+    var holdAfterComplete = 2500;
+    var step = 0;
+
+    function tick() {
+      for (var k = 0; k < letters.length; k++) {
+        var el = letters[k];
+        var idx = parseInt(el.getAttribute("data-idx"), 10);
+        if (idx < step) {
+          el.classList.add("visible");
+          if (idx === step - 1) {
+            el.classList.add("active-char");
+          } else {
+            el.classList.remove("active-char");
+          }
+        } else {
+          el.classList.remove("visible");
+          el.classList.remove("active-char");
+        }
+      }
+
+      if (step < totalSteps) {
+        step++;
+        spellingTimer = setTimeout(tick, stepDelay);
+      } else {
+        spellingTimer = setTimeout(function() {
+          for (var m = 0; m < letters.length; m++) {
+            letters[m].classList.remove("active-char");
+          }
+          spellingTimer = setTimeout(function() {
+            step = 0;
+            startSpellingLoop();
+          }, 400);
+        }, holdAfterComplete);
+      }
+    }
+
+    spellingTimer = setTimeout(tick, 180);
+  }
+
   function renderWords(zhItems, enItems) {
     var wordHtml = "";
     for (var i = 0; i < 4; i++) {
       if (i < zhItems.length) {
         wordHtml += '<div class="word-card-wrap"><div class="word-card"><div class="word-icon">' +
-          '<img src="' + zhItems[i].image + '" alt="' + zhItems[i].text + '"></div><div class="word-text">' + zhItems[i].text + '</div></div></div>';
+          '<img src="' + zhItems[i].image + '" alt="' + escapeHtml(zhItems[i].text) + '"></div><div class="word-text">' + escapeHtml(zhItems[i].text) + '</div></div></div>';
       } else {
         wordHtml += '<div class="word-card-wrap"><div class="word-card"></div></div>';
       }
@@ -507,14 +616,15 @@
     for (var e = 0; e < 2; e++) {
       var enObj = (e < enItems.length) ? enItems[e] : { image: "", text: "" };
       var enImgHtml = enObj.image
-        ? '<div class="en-word-icon"><img src="' + enObj.image + '" alt="' + enObj.text + '"></div>'
+        ? '<div class="en-word-icon"><img src="' + enObj.image + '" alt="' + escapeHtml(enObj.text) + '"></div>'
         : "";
       wordHtml += '<div class="word-card-wrap"><div class="en-word-card">' +
         enImgHtml +
-        '<div class="en-word-text">' + enObj.text + '</div>' +
+        '<div class="en-word-text">' + buildSpellingHtml(enObj.text, e) + '</div>' +
         '</div></div>';
     }
     document.getElementById("word-list").innerHTML = wordHtml;
+    startSpellingLoop();
   }
 
   function parseMathItem(item) {
@@ -567,7 +677,7 @@
   function buildMathVisual(qObj) {
     if (isNaN(qObj.a) || isNaN(qObj.b)) return "";
     var totalDots = qObj.op === "+" ? (qObj.a + qObj.b) : qObj.a;
-    var smallStyle = totalDots > 10 ? ' style="width:18px;height:18px;line-height:16px;font-size:17px;margin:0 1px;"' : '';
+    var smallStyle = totalDots > 10 ? ' style="width:24px;height:24px;line-height:22px;font-size:21px;margin:0 1.5px;"' : '';
     var html = "";
 
     if (qObj.op === "+") {
@@ -657,10 +767,8 @@
   var tomWeekday = WEEKDAYS[tomorrow.getDay()];
 
   document.getElementById("date-sentence").innerHTML =
-    
+    '<div class="today-bold-line">今天是 ' + year + '年 ' + (now.getMonth() + 1) + '月 ' + now.getDate() + '日 星期' + weekdayStr + '</div>' +
     '<div class="sub-date-line">&#11013;&#65039; 昨天是 ' + (yesterday.getMonth() + 1) + '月 ' + yesterday.getDate() + '日 星期' + yestWeekday + '</div>' +
-
-'<div class="today-bold-line">今天是 ' + year + '年 ' + (now.getMonth() + 1) + '月 ' + now.getDate() + '日 星期' + weekdayStr + '</div>' +
     '<div class="sub-date-line">明天是 ' + (tomorrow.getMonth() + 1) + '月 ' + tomorrow.getDate() + '日 星期' + tomWeekday + ' &#10145;&#65039;</div>';
 
   var fallbackZhWords = [
