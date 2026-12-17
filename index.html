@@ -1450,7 +1450,12 @@
     resetPopupAutoClose(40000);
   }
 
-  /* ===== 算數 Popup（數手指完成後先顯示答案；15s 自動關閉） ===== */
+  /* ===== 算數 Popup（數手指加減數，答案完成後顯示；15s 自動關閉） ===== */
+  /* 左手由最左(1)至最右(5)，數到5之後，由右手最右(10)向最左(6)數 */
+  var ADD_FINGER_ORDER = [1, 2, 3, 4, 5, 10, 9, 8, 7, 6];
+  /* 減數刪手指：先由右手最右(10)向最左(6)刪，減晒右手後，左手由最左(1)向最右(5)刪 */
+  var SUB_REMOVE_ORDER = [10, 9, 8, 7, 6, 1, 2, 3, 4, 5];
+
   function buildHandSvg(side) {
     if (side === "left") {
       return (
@@ -1458,27 +1463,27 @@
           '<rect x="65" y="155" width="190" height="125" rx="45" fill="#fde0b8" stroke="#222222" stroke-width="5"/>' +
           '<g class="js-finger-group" data-f="1">' +
             '<rect class="finger-shape" x="28" y="128" width="44" height="92" rx="22" transform="rotate(-32 50 174)"/>' +
-            '<text class="finger-num" x="42" y="176">1</text>' +
+            '<text class="finger-num" x="42" y="176"></text>' +
             '<text class="finger-cross" x="42" y="182">&#10005;</text>' +
           '</g>' +
           '<g class="js-finger-group" data-f="2">' +
             '<rect class="finger-shape" x="80" y="38" width="42" height="132" rx="21"/>' +
-            '<text class="finger-num" x="101" y="92">2</text>' +
+            '<text class="finger-num" x="101" y="92"></text>' +
             '<text class="finger-cross" x="101" y="102">&#10005;</text>' +
           '</g>' +
           '<g class="js-finger-group" data-f="3">' +
             '<rect class="finger-shape" x="130" y="16" width="42" height="152" rx="21"/>' +
-            '<text class="finger-num" x="151" y="72">3</text>' +
+            '<text class="finger-num" x="151" y="72"></text>' +
             '<text class="finger-cross" x="151" y="84">&#10005;</text>' +
           '</g>' +
           '<g class="js-finger-group" data-f="4">' +
             '<rect class="finger-shape" x="180" y="38" width="42" height="132" rx="21"/>' +
-            '<text class="finger-num" x="201" y="92">4</text>' +
+            '<text class="finger-num" x="201" y="92"></text>' +
             '<text class="finger-cross" x="201" y="102">&#10005;</text>' +
           '</g>' +
           '<g class="js-finger-group" data-f="5">' +
             '<rect class="finger-shape" x="228" y="72" width="38" height="106" rx="19"/>' +
-            '<text class="finger-num" x="247" y="122">5</text>' +
+            '<text class="finger-num" x="247" y="122"></text>' +
             '<text class="finger-cross" x="247" y="130">&#10005;</text>' +
           '</g>' +
         '</svg>'
@@ -1489,27 +1494,27 @@
         '<rect x="65" y="155" width="190" height="125" rx="45" fill="#fde0b8" stroke="#222222" stroke-width="5"/>' +
         '<g class="js-finger-group" data-f="6">' +
           '<rect class="finger-shape" x="54" y="72" width="38" height="106" rx="19"/>' +
-          '<text class="finger-num" x="73" y="122">6</text>' +
+          '<text class="finger-num" x="73" y="122"></text>' +
           '<text class="finger-cross" x="73" y="130">&#10005;</text>' +
         '</g>' +
         '<g class="js-finger-group" data-f="7">' +
           '<rect class="finger-shape" x="98" y="38" width="42" height="132" rx="21"/>' +
-          '<text class="finger-num" x="119" y="92">7</text>' +
+          '<text class="finger-num" x="119" y="92"></text>' +
           '<text class="finger-cross" x="119" y="102">&#10005;</text>' +
         '</g>' +
         '<g class="js-finger-group" data-f="8">' +
           '<rect class="finger-shape" x="148" y="16" width="42" height="152" rx="21"/>' +
-          '<text class="finger-num" x="169" y="72">8</text>' +
+          '<text class="finger-num" x="169" y="72"></text>' +
           '<text class="finger-cross" x="169" y="84">&#10005;</text>' +
         '</g>' +
         '<g class="js-finger-group" data-f="9">' +
           '<rect class="finger-shape" x="198" y="38" width="42" height="132" rx="21"/>' +
-          '<text class="finger-num" x="219" y="92">9</text>' +
+          '<text class="finger-num" x="219" y="92"></text>' +
           '<text class="finger-cross" x="219" y="102">&#10005;</text>' +
         '</g>' +
         '<g class="js-finger-group" data-f="10">' +
           '<rect class="finger-shape" x="248" y="128" width="44" height="92" rx="22" transform="rotate(32 270 174)"/>' +
-          '<text class="finger-num" x="278" y="176">10</text>' +
+          '<text class="finger-num" x="278" y="176"></text>' +
           '<text class="finger-cross" x="278" y="182">&#10005;</text>' +
         '</g>' +
       '</svg>'
@@ -1557,14 +1562,18 @@
         var fStep = 1;
         function tickFingerAdd() {
           if (fStep <= total) {
-            var grp = getFingerGroup(innerEl, fStep);
+            var fingerId = ADD_FINGER_ORDER[fStep - 1];
+            var grp = getFingerGroup(innerEl, fingerId);
             if (grp) {
               var shape = grp.querySelector(".finger-shape");
               var numEl = grp.querySelector(".finger-num");
               if (shape) {
                 shape.setAttribute("class", "finger-shape " + (fStep <= qObj.a ? "up-red" : "up-green"));
               }
-              if (numEl) numEl.setAttribute("class", "finger-num show");
+              if (numEl) {
+                numEl.textContent = String(fStep);
+                numEl.setAttribute("class", "finger-num show");
+              }
             }
             var delay = (fStep === qObj.a) ? 700 : 400;
             fStep++;
@@ -1578,21 +1587,41 @@
         }
         popupMathTimer = setTimeout(tickFingerAdd, 260);
       } else if (qObj.op === "-") {
-        for (var i = 1; i <= qObj.a; i++) {
-          var initGrp = getFingerGroup(innerEl, i);
+        var raisedList = [];
+        for (var i = 0; i < qObj.a && i < ADD_FINGER_ORDER.length; i++) {
+          var fId = ADD_FINGER_ORDER[i];
+          raisedList.push(fId);
+          var initGrp = getFingerGroup(innerEl, fId);
           if (initGrp) {
             var s = initGrp.querySelector(".finger-shape");
             var n = initGrp.querySelector(".finger-num");
             if (s) s.setAttribute("class", "finger-shape up-green");
-            if (n) n.setAttribute("class", "finger-num show");
+            if (n) {
+              n.textContent = String(i + 1);
+              n.setAttribute("class", "finger-num show");
+            }
           }
         }
-        var toCross = Math.min(qObj.b, qObj.a);
+
+        var removeQueue = [];
+        for (var rIdx = 0; rIdx < SUB_REMOVE_ORDER.length; rIdx++) {
+          var cand = SUB_REMOVE_ORDER[rIdx];
+          var isRaised = false;
+          for (var chk = 0; chk < raisedList.length; chk++) {
+            if (raisedList[chk] === cand) {
+              isRaised = true;
+              break;
+            }
+          }
+          if (isRaised) removeQueue.push(cand);
+        }
+
+        var toCross = Math.min(qObj.b, removeQueue.length);
         var crossed = 0;
         function tickFingerSub() {
           if (crossed < toCross) {
-            var targetNum = qObj.a - crossed;
-            var grp = getFingerGroup(innerEl, targetNum);
+            var targetFingerId = removeQueue[crossed];
+            var grp = getFingerGroup(innerEl, targetFingerId);
             if (grp) {
               var s2 = grp.querySelector(".finger-shape");
               var n2 = grp.querySelector(".finger-num");
