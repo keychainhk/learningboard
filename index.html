@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1280, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Learning Board</title>
 <style>
   * {
@@ -10,20 +10,51 @@
     margin: 0;
     padding: 0;
     -webkit-tap-highlight-color: transparent;
+    /* 禁止長按選字與彈出複製/查詢選單 */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    /* 禁止雙擊縮放（保留正常點擊反應） */
+    touch-action: manipulation;
   }
+
+  /* 禁止拖曳圖片 */
+  img {
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
   html, body {
-    width: 1280px;
-    height: 800px;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
-    background-color: #ffffff;
+    background-color: #111111;
     color: #111111;
     font-family: "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang HK", sans-serif;
   }
 
+  /* 全螢幕置中容器，讓 1280x800 畫布按比例縮放至任何螢幕 */
+  .stage {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #111111;
+  }
+
   .board {
-    position: relative;
+    position: absolute;
+    top: 50%;
+    left: 50%;
     width: 1280px;
     height: 800px;
+    margin-left: -640px;
+    margin-top: -400px;
+    background-color: #ffffff;
+    -webkit-transform-origin: center center;
+    transform-origin: center center;
   }
 
   .box-calendar {
@@ -275,18 +306,22 @@
   .spell-letter {
     display: inline-block;
     opacity: 0;
+    -webkit-transform: translateY(12px) scale(0.75);
     transform: translateY(12px) scale(0.75);
+    -webkit-transition: opacity 0.22s ease-out, -webkit-transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease, background-color 0.2s ease;
     transition: opacity 0.22s ease-out, transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease, background-color 0.2s ease;
     border-radius: 6px;
     padding: 0 1px;
   }
   .spell-letter.visible {
     opacity: 1;
+    -webkit-transform: translateY(0) scale(1);
     transform: translateY(0) scale(1);
   }
   .spell-letter.active-char {
     color: #d92626;
     background-color: #fff3b0;
+    -webkit-transform: translateY(-4px) scale(1.16);
     transform: translateY(-4px) scale(1.16);
   }
   .spell-space {
@@ -294,10 +329,10 @@
     width: 14px;
   }
 
-  /* 認字與算數通用點擊放大 Popup 視窗 */
+  /* 認字與算數通用點擊放大 Popup 視窗（置中於 1280x800 畫布內並隨畫布縮放） */
   .word-popup-overlay {
     display: none;
-    position: fixed;
+    position: absolute;
     top: 0;
     left: 0;
     width: 1280px;
@@ -346,7 +381,6 @@
     vertical-align: middle;
     text-align: center;
     font-size: 330px;
-
     line-height: 1.05;
     color: #111111;
     word-break: keep-all;
@@ -371,18 +405,22 @@
     white-space: nowrap;
   }
   .word-popup-box.is-en .spell-letter {
+    -webkit-transform: translateY(28px) scale(0.72);
     transform: translateY(28px) scale(0.72);
+    -webkit-transition: opacity 0.25s ease-out, -webkit-transform 0.32s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease, background-color 0.2s ease;
     transition: opacity 0.25s ease-out, transform 0.32s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease, background-color 0.2s ease;
     border-radius: 14px;
     padding: 0 4px;
   }
   .word-popup-box.is-en .spell-letter.visible {
     opacity: 1;
+    -webkit-transform: translateY(0) scale(1);
     transform: translateY(0) scale(1);
   }
   .word-popup-box.is-en .spell-letter.active-char {
     color: #d92626;
     background-color: #fff3b0;
+    -webkit-transform: translateY(-12px) scale(1.13);
     transform: translateY(-12px) scale(1.13);
   }
   .word-popup-box.is-en .spell-space {
@@ -430,14 +468,18 @@
     font-size: 92px;
     font-weight: 900;
     opacity: 0;
+    -webkit-transform: translateY(24px) scale(0.6);
     transform: translateY(24px) scale(0.6);
+    -webkit-transition: opacity 0.24s ease-out, -webkit-transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
     transition: opacity 0.24s ease-out, transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
   }
   .pop-dot.visible {
     opacity: 1;
+    -webkit-transform: translateY(0) scale(1);
     transform: translateY(0) scale(1);
   }
   .pop-dot.active-step {
+    -webkit-transform: translateY(-14px) scale(1.15);
     transform: translateY(-14px) scale(1.15);
     box-shadow: 0 0 0 9px #ffe066;
   }
@@ -464,15 +506,19 @@
     color: #111111;
     font-family: "Arial", sans-serif;
     opacity: 0;
+    -webkit-transform: scale(0.6);
     transform: scale(0.6);
+    -webkit-transition: opacity 0.24s ease-out, -webkit-transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
     transition: opacity 0.24s ease-out, transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
   }
   .pop-vis-plus.visible {
     opacity: 1;
+    -webkit-transform: scale(1);
     transform: scale(1);
   }
   .pop-vis-plus.active-step {
     color: #d92626;
+    -webkit-transform: scale(1.22);
     transform: scale(1.22);
   }
 
@@ -559,51 +605,53 @@
 </head>
 <body>
 
-<div class="board">
-  <div class="box-calendar">
-    <div class="cal-header" id="cal-title">Calendar</div>
-    <table class="cal-table">
-      <thead>
-        <tr>
-          <th class="sun"><span class="th-zh">日</span><span class="th-en">Sunday</span></th>
-          <th><span class="th-zh">一</span><span class="th-en">Monday</span></th>
-          <th><span class="th-zh">二</span><span class="th-en">Tuesday</span></th>
-          <th><span class="th-zh">三</span><span class="th-en">Wednesday</span></th>
-          <th><span class="th-zh">四</span><span class="th-en">Thursday</span></th>
-          <th><span class="th-zh">五</span><span class="th-en">Friday</span></th>
-          <th><span class="th-zh">六</span><span class="th-en">Saturday</span></th>
-        </tr>
-      </thead>
-      <tbody id="cal-body"></tbody>
-    </table>
-    <div class="date-sentence" id="date-sentence"></div>
-  </div>
+<div class="stage" id="board-stage">
+  <div class="board" id="board">
+    <div class="box-calendar">
+      <div class="cal-header" id="cal-title">Calendar</div>
+      <table class="cal-table">
+        <thead>
+          <tr>
+            <th class="sun"><span class="th-zh">日</span><span class="th-en">Sunday</span></th>
+            <th><span class="th-zh">一</span><span class="th-en">Monday</span></th>
+            <th><span class="th-zh">二</span><span class="th-en">Tuesday</span></th>
+            <th><span class="th-zh">三</span><span class="th-en">Wednesday</span></th>
+            <th><span class="th-zh">四</span><span class="th-en">Thursday</span></th>
+            <th><span class="th-zh">五</span><span class="th-en">Friday</span></th>
+            <th><span class="th-zh">六</span><span class="th-en">Saturday</span></th>
+          </tr>
+        </thead>
+        <tbody id="cal-body"></tbody>
+      </table>
+      <div class="date-sentence" id="date-sentence"></div>
+    </div>
 
-  <div class="box-clock" id="live-clock">-:--</div>
+    <div class="box-clock" id="live-clock">-:--</div>
 
-  <div class="box-events">
-    <div class="section-title">Today's Events 今日活動</div>
-    <div id="event-list"></div>
-  </div>
+    <div class="box-events">
+      <div class="section-title">Today's Events 今日活動</div>
+      <div id="event-list"></div>
+    </div>
 
-  <div class="box-words">
-    <div class="section-title">Words 認字/詞語</div>
-    <div class="grid-words" id="word-list"></div>
-  </div>
+    <div class="box-words">
+      <div class="section-title">Words 認字/詞語</div>
+      <div class="grid-words" id="word-list"></div>
+    </div>
 
-  <div class="box-math">
-    <div class="section-title">Mathematics 數學</div>
-    <div class="grid-2x2" id="math-list"></div>
-  </div>
-</div>
+    <div class="box-math">
+      <div class="section-title">Mathematics 數學</div>
+      <div class="grid-2x2" id="math-list"></div>
+    </div>
 
-<!-- 認字與算數放大 Popup -->
-<div class="word-popup-overlay" id="word-popup">
-  <div class="word-popup-cell">
-    <div class="word-popup-box" id="word-popup-box">
-      <div class="word-popup-inner" id="word-popup-inner">
-        <div class="word-popup-icon" id="word-popup-icon"></div>
-        <div class="word-popup-text" id="word-popup-text"></div>
+    <!-- 認字與算數放大 Popup -->
+    <div class="word-popup-overlay" id="word-popup">
+      <div class="word-popup-cell">
+        <div class="word-popup-box" id="word-popup-box">
+          <div class="word-popup-inner" id="word-popup-inner">
+            <div class="word-popup-icon" id="word-popup-icon"></div>
+            <div class="word-popup-text" id="word-popup-text"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -611,6 +659,56 @@
 
 <script>
 (function() {
+  /* 自動按螢幕比例縮放 1280x800 畫布（兼容 iOS 12 / 舊版瀏覽器） */
+  var BASE_W = 1280;
+  var BASE_H = 800;
+
+  function scaleBoard() {
+    var board = document.getElementById("board");
+    if (!board) return;
+    var vw = window.innerWidth || document.documentElement.clientWidth || BASE_W;
+    var vh = window.innerHeight || document.documentElement.clientHeight || BASE_H;
+    var scale = Math.min(vw / BASE_W, vh / BASE_H);
+    var transformVal = "scale(" + scale + ")";
+    board.style.webkitTransform = transformVal;
+    board.style.transform = transformVal;
+  }
+
+  scaleBoard();
+  window.addEventListener("resize", scaleBoard);
+  window.addEventListener("orientationchange", function() {
+    setTimeout(scaleBoard, 120);
+  });
+
+  /* 禁止雙擊縮放 */
+  var lastTouchEnd = 0;
+  document.addEventListener("touchend", function(e) {
+    var nowTs = new Date().getTime();
+    if (nowTs - lastTouchEnd <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEnd = nowTs;
+  }, { passive: false });
+
+  /* 禁止雙指捏合縮放（iOS Safari 專用事件） */
+  document.addEventListener("gesturestart", function(e) {
+    e.preventDefault();
+  });
+  document.addEventListener("gesturechange", function(e) {
+    e.preventDefault();
+  });
+  document.addEventListener("gestureend", function(e) {
+    e.preventDefault();
+  });
+
+  /* 禁止長按跳出系統選單 */
+  document.addEventListener("contextmenu", function(e) {
+    e.preventDefault();
+  });
+  document.addEventListener("selectstart", function(e) {
+    e.preventDefault();
+  });
+
   var HK_HOLIDAYS = {
     "2026-12-25": true, "2026-12-26": true,
     "2027-01-01": true, "2027-02-06": true, "2027-02-08": true, "2027-02-09": true,
@@ -1034,7 +1132,7 @@
     var eventHtml = "";
     for (var j = 0; j < list.length; j++) {
       eventHtml += '<div class="event-item"><span class="event-time">' +
-        list[j].time + '</span>' + list[j].title + '</div>';
+        escapeHtml(list[j].time) + '</span>' + escapeHtml(list[j].title) + '</div>';
     }
     document.getElementById("event-list").innerHTML = eventHtml;
   }
@@ -1189,11 +1287,11 @@
 
   function buildMathEquation(qObj) {
     if (!isNaN(qObj.a) && !isNaN(qObj.b) && qObj.op === "+") {
-      return '<span class="num-red">' + qObj.a + '</span> + <span class="num-green">' + qObj.b + '</span> = <span class="math-ans">' + qObj.ans + '</span>';
+      return '<span class="num-red">' + qObj.a + '</span> + <span class="num-green">' + qObj.b + '</span> = <span class="math-ans">' + escapeHtml(String(qObj.ans)) + '</span>';
     } else if (!isNaN(qObj.a) && !isNaN(qObj.b) && qObj.op === "-") {
-      return '<span class="num-green">' + qObj.a + '</span> - <span class="num-red">' + qObj.b + '</span> = <span class="math-ans">' + qObj.ans + '</span>';
+      return '<span class="num-green">' + qObj.a + '</span> - <span class="num-red">' + qObj.b + '</span> = <span class="math-ans">' + escapeHtml(String(qObj.ans)) + '</span>';
     }
-    return qObj.lhs + (qObj.hasEq ? ' = <span class="math-ans">' + qObj.ans + '</span>' : '');
+    return escapeHtml(qObj.lhs) + (qObj.hasEq ? ' = <span class="math-ans">' + escapeHtml(String(qObj.ans)) + '</span>' : '');
   }
 
   function buildMathVisual(qObj) {
@@ -1307,22 +1405,19 @@
   var tomWeekday = WEEKDAYS[tomorrow.getDay()];
 
   document.getElementById("date-sentence").innerHTML =
-
     '<div class="sub-date-line">&#11013;&#65039; 昨天是 ' + (yesterday.getMonth() + 1) + '月 ' + yesterday.getDate() + '日 星期' + yestWeekday + '</div>' +
-	
-	    '<div class="today-bold-line">今天是 ' + year + '年 ' + (now.getMonth() + 1) + '月 ' + now.getDate() + '日 星期' + weekdayStr + '</div>' +
-	
+    '<div class="today-bold-line">今天是 ' + year + '年 ' + (now.getMonth() + 1) + '月 ' + now.getDate() + '日 星期' + weekdayStr + '</div>' +
     '<div class="sub-date-line">明天是 ' + (tomorrow.getMonth() + 1) + '月 ' + tomorrow.getDate() + '日 星期' + tomWeekday + ' &#10145;&#65039;</div>';
 
   var fallbackZhWords = [
-    { image: "img/apple.png", text: "蘋果" },
-    { image: "img/bus.png", text: "巴士" },
-    { image: "img/train.webp", text: "火車" },
-    { image: "img/rainbow.png", text: "彩虹" }
+    { image: "img/error.png", text: "蘋果" },
+    { image: "img/error.png", text: "巴士" },
+    { image: "img/error.png", text: "火車" },
+    { image: "img/error.png", text: "彩虹" }
   ];
   var fallbackEnWords = [
-    { image: "img/apple.png", text: "Apple" },
-    { image: "img/bus.png", text: "School Bus" }
+    { image: "img/error.png", text: "Apple" },
+    { image: "img/error.png", text: "School Bus" }
   ];
   var fallbackMath = ["3 + 2 = 5", "5 - 3 = 2", "4 + 3 = 7", "8 - 3 = 5"];
 
@@ -1358,10 +1453,9 @@
     for (var j = 0; j < allRows.length; j++) {
       var r = allRows[j];
       if (!isAsciiWord.test(r.text) && zhItems.length < 4) {
-        zhItems.push({ image: r.image || "img/apple.png", text: r.text });
+        zhItems.push({ image: r.image || "img/error.png", text: r.text });
       } else if (isAsciiWord.test(r.text) && enItems.length < 2) {
-        var defaultEnImg = enItems.length === 0 ? "img/apple.png" : "img/bus.png";
-        enItems.push({ image: r.image || defaultEnImg, text: r.text });
+        enItems.push({ image: r.image || "img/error.png", text: r.text });
       }
     }
 
