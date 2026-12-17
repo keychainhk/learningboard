@@ -10,15 +10,12 @@
     margin: 0;
     padding: 0;
     -webkit-tap-highlight-color: transparent;
-    /* 禁止長按選字與彈出複製/查詢選單 */
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
-    /* 禁止雙擊縮放（保留正常點擊反應） */
     touch-action: manipulation;
   }
 
-  /* 禁止拖曳圖片 */
   img {
     -webkit-user-drag: none;
     pointer-events: none;
@@ -33,7 +30,6 @@
     font-family: "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang HK", sans-serif;
   }
 
-  /* 全螢幕置中容器，讓 1280x800 畫布按比例縮放至任何螢幕 */
   .stage {
     position: fixed;
     top: 0;
@@ -52,13 +48,65 @@
     height: 800px;
     margin-left: -640px;
     margin-top: -400px;
-    background-color: #ffffff;
+    background-color: #111111;
     -webkit-transform-origin: center center;
     transform-origin: center center;
   }
 
-  .box-calendar {
+  /* 專注／變暗效果：改為深色遮罩變暗，而非偏白 */
+  .partition {
     position: absolute;
+    -webkit-transition: -webkit-filter 0.25s ease, opacity 0.25s ease;
+    transition: filter 0.25s ease, opacity 0.25s ease;
+  }
+  .partition:after {
+    content: "";
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.72);
+    z-index: 25;
+    pointer-events: none;
+  }
+  .partition.is-dimmed {
+    cursor: pointer;
+    -webkit-filter: brightness(0.45);
+    filter: brightness(0.45);
+  }
+  .partition.is-dimmed:after {
+    display: block;
+  }
+  .partition.is-dimmed > *:not(.focus-btn) {
+    pointer-events: none;
+  }
+  .partition.is-focused {
+    z-index: 20;
+    box-shadow: 0 0 0 4px #ffffff, 0 0 28px rgba(0, 0, 0, 0.85);
+  }
+
+  .focus-btn {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid #222222;
+    background-color: rgba(255, 255, 255, 0.9);
+    cursor: pointer;
+    z-index: 30;
+    padding: 0;
+    outline: none;
+  }
+  .focus-btn.is-active {
+    background-color: #ff9800;
+    border-color: #111111;
+  }
+
+  .box-calendar {
     top: 0;
     left: 0;
     width: 600px;
@@ -68,14 +116,13 @@
   }
 
   .box-clock {
-    position: absolute;
     top: 450px;
     left: 0;
     width: 600px;
     height: 129px;
     background-color: #ffffff;
     text-align: center;
-    line-height: 120px;
+    line-height: 124px;
     font-size: 100px;
     font-weight: 900;
     font-family: "Arial", sans-serif;
@@ -83,18 +130,47 @@
     color: #0b5394;
   }
 
-  .box-events {
-    position: absolute;
+  /* 左下：聖經金句（移除標題，字體放大至原本約兩倍，金句與出處同大） */
+  .box-verse {
     top: 579px;
     left: 0;
     width: 600px;
     height: 221px;
     background-color: #e6dcac;
-    padding: 8px 14px;
+    padding: 10px 14px;
+  }
+
+  .verse-card {
+    display: table;
+    width: 100%;
+    height: 201px;
+    background-color: #ffffff;
+    border: 2px solid #111111;
+    border-radius: 10px;
+    padding: 10px 18px;
+  }
+  .verse-inner {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: center;
+  }
+  .verse-text {
+    font-size: 46px;
+    font-weight: bold;
+    line-height: 1.2;
+    color: #111111;
+    text-align: left;
+  }
+  .verse-ref {
+    margin-top: 6px;
+    font-size: 46px;
+    font-weight: bold;
+    line-height: 1.15;
+    color: #0b5394;
+    text-align: right;
   }
 
   .box-words {
-    position: absolute;
     top: 0;
     left: 600px;
     width: 680px;
@@ -104,7 +180,6 @@
   }
 
   .box-math {
-    position: absolute;
     top: 410px;
     left: 600px;
     width: 680px;
@@ -120,6 +195,7 @@
     letter-spacing: 1px;
     border-bottom: 2px solid #111111;
     padding-bottom: 2px;
+    padding-right: 34px;
   }
 
   .cal-header {
@@ -127,6 +203,7 @@
     font-weight: bold;
     text-align: center;
     margin-bottom: 4px;
+    padding-right: 28px;
   }
   .cal-table {
     width: 100%;
@@ -140,26 +217,26 @@
     vertical-align: middle;
   }
   .cal-table th {
-    height: 42px;
+    height: 38px;
     background-color: #dbeaf7;
-    padding: 2px 0;
+    padding: 1px 0;
   }
   .th-zh {
     display: block;
-    font-size: 19px;
+    font-size: 18px;
     font-weight: bold;
-    line-height: 1.1;
+    line-height: 1.05;
   }
   .th-en {
     display: block;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: bold;
     font-family: "Arial", sans-serif;
-    line-height: 1.1;
+    line-height: 1.05;
   }
   .cal-table td {
-    height: 39px;
-    font-size: 22px;
+    height: 35px;
+    font-size: 21px;
     font-weight: bold;
   }
   .sun, .holiday {
@@ -167,9 +244,9 @@
   }
   .day-num {
     display: inline-block;
-    width: 35px;
-    height: 35px;
-    line-height: 27px;
+    width: 32px;
+    height: 32px;
+    line-height: 24px;
     border-radius: 50%;
     border: 4px solid transparent;
   }
@@ -181,52 +258,30 @@
     margin-top: 6px;
     background: #ffffff;
     border: 2px solid #111111;
-    padding: 5px 10px;
+    padding: 6px 8px;
     border-radius: 8px;
     text-align: center;
-    line-height: 1.25;
+    line-height: 1.24;
+  }
+  /* 昨天、今天、明天加大字體並統一大小，只有今天粗體加陰影 */
+  .sub-date-line,
+  .today-bold-line {
+    font-size: 38px;
+    color: #111111;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+  .sub-date-line {
+    font-weight: normal;
+    text-shadow: none;
+    color: #222222;
   }
   .today-bold-line {
     font-weight: 900;
     text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.5);
-    font-size: 35px;
-    color: #111111;
-    margin-bottom: 2px;
-  }
-  .sub-date-line {
-    font-weight: normal;
-    font-size: 28px;
-    color: #222222;
   }
 
-  .event-item {
-    font-size: 25px;
-    font-weight: bold;
-    line-height: 1.25;
-    padding: 8px 14px;
-    margin-bottom: 6px;
-    border: 2px solid #111111;
-    border-radius: 8px;
-    background-color: #ffffff;
-  }
-  .event-time {
-    font-weight: 900;
-    color: #0b5394;
-    margin-right: 12px;
-  }
-  .no-event-item {
-    font-size: 24px;
-    font-weight: bold;
-    line-height: 1.3;
-    padding: 12px 14px;
-    border: 2px dashed #666666;
-    border-radius: 8px;
-    background-color: #ffffff;
-    color: #555555;
-    text-align: center;
-  }
-
-  /* 右上：認字／詞語（中文貼邊放大 + 英文串字動畫） */
+  /* 右上：認字／詞語 */
   .grid-words {
     width: 100%;
     overflow: hidden;
@@ -329,7 +384,7 @@
     width: 14px;
   }
 
-  /* 認字與算數通用點擊放大 Popup 視窗（置中於 1280x800 畫布內並隨畫布縮放） */
+  /* 通用 Popup 視窗 */
   .word-popup-overlay {
     display: none;
     position: absolute;
@@ -344,6 +399,9 @@
   .word-popup-overlay.show {
     display: table;
   }
+  .word-popup-overlay.no-bg-close {
+    cursor: default;
+  }
   .word-popup-cell {
     display: table-cell;
     vertical-align: middle;
@@ -351,6 +409,7 @@
     padding: 16px;
   }
   .word-popup-box {
+    position: relative;
     display: inline-block;
     width: 1220px;
     height: 730px;
@@ -359,11 +418,41 @@
     border-radius: 28px;
     padding: 16px 24px;
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    -webkit-transition: background-color 0.25s ease;
+    transition: background-color 0.25s ease;
   }
+  .popup-close-btn {
+    display: none;
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    width: 60px;
+    height: 60px;
+    line-height: 54px;
+    text-align: center;
+    font-size: 36px;
+    font-weight: 900;
+    color: #ffffff;
+    background-color: #d92626;
+    border: 3px solid #111111;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 50;
+  }
+  .popup-close-btn:active {
+    background-color: #991b1b;
+  }
+  .word-popup-box.is-en .popup-close-btn {
+    display: block;
+  }
+
   .word-popup-inner {
+    position: relative;
     display: table;
     width: 100%;
     height: 100%;
+    z-index: 5;
   }
   .word-popup-icon {
     display: table-cell;
@@ -386,52 +475,222 @@
     word-break: keep-all;
     white-space: nowrap;
   }
+
+  /* 英文串字遊戲 Popup（左圖、右特大字） */
   .word-popup-box.is-en {
     background-color: #f4fbf6;
     border-color: #0000FF;
+    padding: 18px 24px;
   }
-  .word-popup-box.is-en .word-popup-icon {
-    width: 240px;
+  .word-popup-box.is-en.is-correct {
+    background-color: #c6f7b7;
   }
-  .word-popup-box.is-en .word-popup-icon img {
-    width: 215px;
-    height: 215px;
+  .word-popup-box.is-en.is-wrong {
+    background-color: #f2cece;
   }
-  .word-popup-box.is-en .word-popup-text {
-    font-size: 195px;
-    font-family: "Century Gothic", "Futura", "Tw Cen MT", sans-serif;
-    color: #0b5394;
-    letter-spacing: 3px;
+  .en-popup-layout {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+  }
+  .en-popup-top {
+    display: table;
+    width: 100%;
+    height: 365px;
+    padding-right: 68px;
+  }
+  .en-popup-img-wrap {
+    display: table-cell;
+    width: 290px;
+    vertical-align: middle;
+    text-align: center;
+    padding-right: 12px;
+  }
+  .en-popup-img-wrap img {
+    max-width: 265px;
+    max-height: 265px;
+    object-fit: contain;
+    vertical-align: middle;
+  }
+  .en-popup-right {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: center;
+    overflow: hidden;
+  }
+  .en-popup-slots {
+    text-align: center;
     white-space: nowrap;
+    font-family: "Century Gothic", "Futura", "Tw Cen MT", sans-serif;
+    font-weight: 900;
+    color: #0b5394;
   }
-  .word-popup-box.is-en .spell-letter {
-    -webkit-transform: translateY(28px) scale(0.72);
-    transform: translateY(28px) scale(0.72);
-    -webkit-transition: opacity 0.25s ease-out, -webkit-transform 0.32s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease, background-color 0.2s ease;
-    transition: opacity 0.25s ease-out, transform 0.32s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease, background-color 0.2s ease;
-    border-radius: 14px;
+  /* 串字底線與字母大幅放大（原 76px -> 190px 左右，長字自動縮放避免爆版） */
+  .en-slot {
+    display: inline-block;
+    min-width: 98px;
+    height: 200px;
+    line-height: 190px;
+    margin: 0 7px;
+    border-bottom: 10px solid #111111;
+    font-size: 175px;
+    text-align: center;
+    vertical-align: bottom;
+    color: #0b5394;
+  }
+  .en-slot.is-space {
+    border-bottom-color: transparent;
+    min-width: 42px;
+  }
+  .en-slot.is-med {
+    min-width: 68px;
+    height: 145px;
+    line-height: 138px;
+    margin: 0 5px;
+    border-bottom-width: 8px;
+    font-size: 126px;
+  }
+  .en-slot.is-small {
+    min-width: 48px;
+    height: 112px;
+    line-height: 106px;
+    margin: 0 4px;
+    border-bottom-width: 7px;
+    font-size: 92px;
+  }
+  .en-popup-reveal {
+    text-align: center;
+    white-space: nowrap;
+    font-family: "Century Gothic", "Futura", "Tw Cen MT", sans-serif;
+    font-weight: 900;
+    color: #0b5394;
+    font-size: 185px;
+    line-height: 1.05;
+    letter-spacing: 3px;
+  }
+  .en-popup-reveal .spell-letter {
+    -webkit-transform: translateY(24px) scale(0.72);
+    transform: translateY(24px) scale(0.72);
+    -webkit-transition: opacity 0.24s ease-out, -webkit-transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease, background-color 0.2s ease;
+    transition: opacity 0.24s ease-out, transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease, background-color 0.2s ease;
+    border-radius: 12px;
     padding: 0 4px;
   }
-  .word-popup-box.is-en .spell-letter.visible {
+  .en-popup-reveal .spell-letter.visible {
     opacity: 1;
     -webkit-transform: translateY(0) scale(1);
     transform: translateY(0) scale(1);
   }
-  .word-popup-box.is-en .spell-letter.active-char {
+  .en-popup-reveal .spell-letter.active-char {
     color: #d92626;
     background-color: #fff3b0;
-    -webkit-transform: translateY(-12px) scale(1.13);
-    transform: translateY(-12px) scale(1.13);
+    -webkit-transform: translateY(-10px) scale(1.1);
+    transform: translateY(-10px) scale(1.1);
   }
-  .word-popup-box.is-en .spell-space {
-    width: 36px;
+  .en-popup-reveal .spell-space {
+    width: 30px;
   }
 
-  /* 算數放大 Popup 專用樣式（特大字體與圓點） */
+  /* A-Z 鍵盤：維持按鈕大小，字體加倍、不粗體，放大退格鍵圖示 */
+  .en-keyboard {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    text-align: center;
+  }
+  .kb-row {
+    margin-bottom: 10px;
+    white-space: nowrap;
+  }
+  .kb-key {
+    display: inline-block;
+    width: 82px;
+    height: 82px;
+    line-height: 78px;
+    margin: 0 5px;
+    font-size: 70px;
+    font-weight: 400;
+    font-family: "Arial", sans-serif;
+    color: #111111;
+    background-color: #ffffff;
+    border: 3px solid #111111;
+    border-radius: 14px;
+    box-shadow: 0 5px 0 #333333;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  .kb-key:active {
+    background-color: #ffe066;
+    -webkit-transform: translateY(3px);
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #333333;
+  }
+  .kb-key.kb-backspace {
+    width: 150px;
+    background-color: #ffdddd;
+    font-size: 62px;
+    line-height: 74px;
+    font-weight: 400;
+  }
+  .kb-key.kb-backspace:active {
+    background-color: #ffb3b3;
+  }
+
+  /* 彩帶動畫 */
+  .confetti-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 40;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -30px;
+    width: 16px;
+    height: 28px;
+    border-radius: 3px;
+    opacity: 0.95;
+    -webkit-animation: confettiFall 2.8s linear forwards;
+    animation: confettiFall 2.8s linear forwards;
+  }
+  @-webkit-keyframes confettiFall {
+    0% {
+      -webkit-transform: translateY(0) rotate(0deg);
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      -webkit-transform: translateY(780px) rotate(540deg);
+      opacity: 0;
+    }
+  }
+  @keyframes confettiFall {
+    0% {
+      transform: translateY(0) rotate(0deg);
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(780px) rotate(540deg);
+      opacity: 0;
+    }
+  }
+
+  /* 算數放大 Popup（數手指加減數，答案完成後顯示） */
   .word-popup-box.is-math {
     background-color: #fff8f7;
     border-color: #00FF00;
-    padding: 18px 14px;
+    padding: 18px 18px;
   }
   .math-popup-content {
     display: table-cell;
@@ -440,15 +699,86 @@
     width: 100%;
   }
   .math-popup-eq {
-    font-size: 245px;
+    font-size: 205px;
     font-weight: 900;
     line-height: 1.05;
     letter-spacing: 2px;
     font-family: "Arial", sans-serif;
-    margin-bottom: 34px;
+    margin-bottom: 18px;
     color: #111111;
     white-space: nowrap;
   }
+  .math-ans.is-hidden {
+    opacity: 0;
+    -webkit-transition: opacity 0.3s ease;
+    transition: opacity 0.3s ease;
+  }
+  .math-ans.is-shown {
+    opacity: 1;
+    -webkit-transition: opacity 0.3s ease;
+    transition: opacity 0.3s ease;
+  }
+  .hands-stage {
+    width: 100%;
+    text-align: center;
+    white-space: nowrap;
+    margin-top: 4px;
+  }
+  .hand-svg {
+    display: inline-block;
+    width: 390px;
+    height: 360px;
+    margin: 0 22px;
+    vertical-align: middle;
+  }
+  .finger-shape {
+    fill: #e5e5e5;
+    stroke: #222222;
+    stroke-width: 5;
+    opacity: 0.25;
+    -webkit-transition: opacity 0.22s ease, fill 0.22s ease;
+    transition: opacity 0.22s ease, fill 0.22s ease;
+  }
+  .finger-shape.up-red {
+    fill: #ef4444;
+    opacity: 1;
+  }
+  .finger-shape.up-green {
+    fill: #28b800;
+    opacity: 1;
+  }
+  .finger-shape.is-folded {
+    fill: #d4d4d4;
+    opacity: 0.28;
+  }
+  .finger-num {
+    font-family: "Arial", sans-serif;
+    font-size: 32px;
+    font-weight: 900;
+    fill: #ffffff;
+    text-anchor: middle;
+    opacity: 0;
+    -webkit-transition: opacity 0.2s ease;
+    transition: opacity 0.2s ease;
+  }
+  .finger-num.show {
+    opacity: 1;
+  }
+  .finger-cross {
+    font-family: "Arial", sans-serif;
+    font-size: 56px;
+    font-weight: 900;
+    fill: #d92626;
+    text-anchor: middle;
+    opacity: 0;
+    -webkit-transition: opacity 0.2s ease;
+    transition: opacity 0.2s ease;
+  }
+  .finger-cross.show {
+    opacity: 1;
+  }
+
+  /* > 10 時備用圓點樣式 */
   .math-popup-visual {
     min-height: 155px;
     line-height: 145px;
@@ -457,72 +787,56 @@
   }
   .pop-dot {
     display: inline-block;
-    width: 102px;
-    height: 102px;
-    line-height: 92px;
+    width: 64px;
+    height: 64px;
+    line-height: 56px;
     border-radius: 50%;
-    margin: 0 5px;
+    margin: 0 3px;
     vertical-align: middle;
     text-align: center;
     font-family: "Arial", sans-serif;
-    font-size: 92px;
+    font-size: 52px;
     font-weight: 900;
     opacity: 0;
-    -webkit-transform: translateY(24px) scale(0.6);
-    transform: translateY(24px) scale(0.6);
-    -webkit-transition: opacity 0.24s ease-out, -webkit-transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
-    transition: opacity 0.24s ease-out, transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+    -webkit-transform: translateY(20px) scale(0.6);
+    transform: translateY(20px) scale(0.6);
+    -webkit-transition: opacity 0.24s ease-out, -webkit-transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1);
+    transition: opacity 0.24s ease-out, transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1);
   }
   .pop-dot.visible {
     opacity: 1;
     -webkit-transform: translateY(0) scale(1);
     transform: translateY(0) scale(1);
   }
-  .pop-dot.active-step {
-    -webkit-transform: translateY(-14px) scale(1.15);
-    transform: translateY(-14px) scale(1.15);
-    box-shadow: 0 0 0 9px #ffe066;
-  }
   .pop-dot-red {
     background-color: #e62e2e;
-    border: 5px solid #991b1b;
+    border: 4px solid #991b1b;
   }
   .pop-dot-green {
     background-color: #28b800;
-    border: 5px solid #166534;
+    border: 4px solid #166534;
   }
   .pop-dot-crossed {
     background-color: #28b800;
-    border: 5px solid #166534;
+    border: 4px solid #166534;
     color: #e62e2e;
-    text-shadow: 0 0 5px #ffffff, 0 0 5px #ffffff, 0 0 5px #ffffff;
+    text-shadow: 0 0 4px #ffffff, 0 0 4px #ffffff;
   }
   .pop-vis-plus {
     display: inline-block;
-    margin: 0 12px;
-    font-size: 105px;
+    margin: 0 8px;
+    font-size: 72px;
     font-weight: 900;
     vertical-align: middle;
     color: #111111;
     font-family: "Arial", sans-serif;
     opacity: 0;
-    -webkit-transform: scale(0.6);
-    transform: scale(0.6);
-    -webkit-transition: opacity 0.24s ease-out, -webkit-transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
-    transition: opacity 0.24s ease-out, transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
   }
   .pop-vis-plus.visible {
     opacity: 1;
-    -webkit-transform: scale(1);
-    transform: scale(1);
-  }
-  .pop-vis-plus.active-step {
-    color: #d92626;
-    -webkit-transform: scale(1.22);
-    transform: scale(1.22);
   }
 
-  /* 右下：數學（數字更大 + 圓點加大 + 用盡全個框） */
+  /* 右下：數學 */
   .grid-2x2 {
     width: 100%;
     overflow: hidden;
@@ -607,7 +921,8 @@
 
 <div class="stage" id="board-stage">
   <div class="board" id="board">
-    <div class="box-calendar">
+    <div class="box-calendar partition" id="part-calendar">
+      <button type="button" class="focus-btn" data-target="part-calendar" aria-label="Focus Calendar"></button>
       <div class="cal-header" id="cal-title">Calendar</div>
       <table class="cal-table">
         <thead>
@@ -626,19 +941,26 @@
       <div class="date-sentence" id="date-sentence"></div>
     </div>
 
-    <div class="box-clock" id="live-clock">-:--</div>
+    <div class="box-clock partition" id="live-clock">-:--</div>
 
-    <div class="box-events">
-      <div class="section-title">Today's Events 今日活動</div>
-      <div id="event-list"></div>
+    <div class="box-verse partition" id="part-verse">
+      <button type="button" class="focus-btn" data-target="part-verse" aria-label="Focus Verse"></button>
+      <div class="verse-card">
+        <div class="verse-inner">
+          <div class="verse-text" id="verse-text"></div>
+          <div class="verse-ref" id="verse-ref"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="box-words">
+    <div class="box-words partition" id="part-words">
+      <button type="button" class="focus-btn" data-target="part-words" aria-label="Focus Words"></button>
       <div class="section-title">Words 認字/詞語</div>
       <div class="grid-words" id="word-list"></div>
     </div>
 
-    <div class="box-math">
+    <div class="box-math partition" id="part-math">
+      <button type="button" class="focus-btn" data-target="part-math" aria-label="Focus Math"></button>
       <div class="section-title">Mathematics 數學</div>
       <div class="grid-2x2" id="math-list"></div>
     </div>
@@ -647,6 +969,8 @@
     <div class="word-popup-overlay" id="word-popup">
       <div class="word-popup-cell">
         <div class="word-popup-box" id="word-popup-box">
+          <div class="popup-close-btn" id="popup-close-btn">&#10005;</div>
+          <div class="confetti-layer" id="confetti-layer"></div>
           <div class="word-popup-inner" id="word-popup-inner">
             <div class="word-popup-icon" id="word-popup-icon"></div>
             <div class="word-popup-text" id="word-popup-text"></div>
@@ -659,7 +983,6 @@
 
 <script>
 (function() {
-  /* 自動按螢幕比例縮放 1280x800 畫布（兼容 iOS 12 / 舊版瀏覽器） */
   var BASE_W = 1280;
   var BASE_H = 800;
 
@@ -680,7 +1003,7 @@
     setTimeout(scaleBoard, 120);
   });
 
-  /* 禁止雙擊縮放 */
+  /* 禁止雙擊縮放、雙指縮放、長按選字 */
   var lastTouchEnd = 0;
   document.addEventListener("touchend", function(e) {
     var nowTs = new Date().getTime();
@@ -690,25 +1013,85 @@
     lastTouchEnd = nowTs;
   }, { passive: false });
 
-  /* 禁止雙指捏合縮放（iOS Safari 專用事件） */
-  document.addEventListener("gesturestart", function(e) {
-    e.preventDefault();
-  });
-  document.addEventListener("gesturechange", function(e) {
-    e.preventDefault();
-  });
-  document.addEventListener("gestureend", function(e) {
-    e.preventDefault();
-  });
+  document.addEventListener("gesturestart", function(e) { e.preventDefault(); });
+  document.addEventListener("gesturechange", function(e) { e.preventDefault(); });
+  document.addEventListener("gestureend", function(e) { e.preventDefault(); });
+  document.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+  document.addEventListener("selectstart", function(e) { e.preventDefault(); });
 
-  /* 禁止長按跳出系統選單 */
-  document.addEventListener("contextmenu", function(e) {
-    e.preventDefault();
-  });
-  document.addEventListener("selectstart", function(e) {
-    e.preventDefault();
-  });
+  /* ===== 分區專注 / 深色變暗功能 (30 秒自動取消) ===== */
+  var activeFocusId = null;
+  var focusTimer = null;
 
+  function clearFocus() {
+    if (focusTimer) {
+      clearTimeout(focusTimer);
+      focusTimer = null;
+    }
+    activeFocusId = null;
+    var parts = document.querySelectorAll(".partition");
+    for (var i = 0; i < parts.length; i++) {
+      parts[i].classList.remove("is-dimmed");
+      parts[i].classList.remove("is-focused");
+    }
+    var btns = document.querySelectorAll(".focus-btn");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].classList.remove("is-active");
+    }
+  }
+
+  function toggleFocus(targetId) {
+    if (activeFocusId === targetId) {
+      clearFocus();
+      return;
+    }
+    clearFocus();
+    activeFocusId = targetId;
+    var parts = document.querySelectorAll(".partition");
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].id === targetId) {
+        parts[i].classList.add("is-focused");
+      } else {
+        parts[i].classList.add("is-dimmed");
+      }
+    }
+    var btns = document.querySelectorAll(".focus-btn");
+    for (var j = 0; j < btns.length; j++) {
+      if (btns[j].getAttribute("data-target") === targetId) {
+        btns[j].classList.add("is-active");
+      }
+    }
+    focusTimer = setTimeout(clearFocus, 30000);
+  }
+
+  var focusButtons = document.querySelectorAll(".focus-btn");
+  for (var fb = 0; fb < focusButtons.length; fb++) {
+    (function(btn) {
+      function handleFocusTap(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        toggleFocus(btn.getAttribute("data-target"));
+      }
+      btn.addEventListener("click", handleFocusTap);
+      btn.addEventListener("touchstart", handleFocusTap);
+    })(focusButtons[fb]);
+  }
+
+  var dimmedPartitions = document.querySelectorAll(".partition");
+  for (var dp = 0; dp < dimmedPartitions.length; dp++) {
+    (function(partEl) {
+      function handleDimmedTap(ev) {
+        if (!partEl.classList.contains("is-dimmed")) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        clearFocus();
+      }
+      partEl.addEventListener("click", handleDimmedTap);
+      partEl.addEventListener("touchstart", handleDimmedTap);
+    })(dimmedPartitions[dp]);
+  }
+
+  /* ===== 常用工具 ===== */
   var HK_HOLIDAYS = {
     "2026-12-25": true, "2026-12-26": true,
     "2027-01-01": true, "2027-02-06": true, "2027-02-08": true, "2027-02-09": true,
@@ -728,6 +1111,16 @@
   var popupMathTimer = null;
   var popupAutoCloseTimer = null;
 
+  var currentPopupMode = ""; /* "zh" | "en" | "math" | "" */
+  var zhPopupStep = 0; /* 0 = 只顯示字, 1 = 已顯示圖 */
+  var zhPopupImage = "";
+  var zhPopupText = "";
+
+  var enTargetWord = "";
+  var enLetterIndices = [];
+  var enUserLetters = [];
+  var enSolved = false;
+
   function trimStr(s) {
     return (s || "").replace(/^\s+|\s+$/g, "");
   }
@@ -739,10 +1132,6 @@
 
   function pad2(n) {
     return n < 10 ? "0" + n : "" + n;
-  }
-
-  function formatKey(d) {
-    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
   }
 
   function escapeHtml(s) {
@@ -767,6 +1156,42 @@
     return html;
   }
 
+  function resetPopupAutoClose(ms) {
+    if (popupAutoCloseTimer) {
+      clearTimeout(popupAutoCloseTimer);
+      popupAutoCloseTimer = null;
+    }
+    popupAutoCloseTimer = setTimeout(closeWordPopup, ms);
+  }
+
+  function clearConfetti() {
+    var layer = document.getElementById("confetti-layer");
+    if (layer) layer.innerHTML = "";
+  }
+
+  function launchConfetti() {
+    var layer = document.getElementById("confetti-layer");
+    if (!layer) return;
+    layer.innerHTML = "";
+    var colors = ["#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#007aff", "#af52de", "#ff2d55"];
+    var html = "";
+    for (var i = 0; i < 65; i++) {
+      var left = Math.random() * 100;
+      var delay = Math.random() * 0.9;
+      var dur = 2.0 + Math.random() * 1.4;
+      var w = 10 + Math.floor(Math.random() * 10);
+      var h = 18 + Math.floor(Math.random() * 16);
+      var color = colors[i % colors.length];
+      html += '<div class="confetti-piece" style="left:' + left.toFixed(1) + '%;' +
+        'width:' + w + 'px;height:' + h + 'px;' +
+        'background-color:' + color + ';' +
+        '-webkit-animation-delay:' + delay.toFixed(2) + 's;animation-delay:' + delay.toFixed(2) + 's;' +
+        '-webkit-animation-duration:' + dur.toFixed(2) + 's;animation-duration:' + dur.toFixed(2) + 's;' +
+        '"></div>';
+    }
+    layer.innerHTML = html;
+  }
+
   function stopPopupAnimations() {
     if (popupSpellingTimer) {
       clearTimeout(popupSpellingTimer);
@@ -781,263 +1206,496 @@
   function restoreWordPopupLayout() {
     var innerEl = document.getElementById("word-popup-inner");
     if (!innerEl) return;
-    if (!document.getElementById("word-popup-text")) {
-      innerEl.innerHTML =
-        '<div class="word-popup-icon" id="word-popup-icon"></div>' +
-        '<div class="word-popup-text" id="word-popup-text"></div>';
-    }
+    innerEl.innerHTML =
+      '<div class="word-popup-icon" id="word-popup-icon"></div>' +
+      '<div class="word-popup-text" id="word-popup-text"></div>';
   }
 
-  function startPopupSpellingLoop(totalChars) {
-    if (popupSpellingTimer) {
-      clearTimeout(popupSpellingTimer);
-      popupSpellingTimer = null;
-    }
+  /* ===== 中文認字 Popup ===== */
+  function openZhWordPopup(text, image) {
+    if (!text) return;
+    currentPopupMode = "zh";
+    zhPopupStep = 0;
+    zhPopupImage = image || "";
+    zhPopupText = text;
+
+    var overlay = document.getElementById("word-popup");
+    var box = document.getElementById("word-popup-box");
+
+    stopPopupAnimations();
+    clearConfetti();
+    restoreWordPopupLayout();
+
+    overlay.className = "word-popup-overlay show";
+    box.className = "word-popup-box";
+
+    var iconEl = document.getElementById("word-popup-icon");
     var textEl = document.getElementById("word-popup-text");
-    if (!textEl) return;
 
-    var letters = textEl.querySelectorAll(".spell-letter");
-    if (!letters || letters.length === 0 || totalChars <= 0) return;
+    iconEl.style.display = "none";
+    iconEl.innerHTML = "";
 
-    for (var i = 0; i < letters.length; i++) {
-      letters[i].className = "spell-letter";
+    if (text.length >= 4) {
+      textEl.style.fontSize = "220px";
+    } else if (text.length === 3) {
+      textEl.style.fontSize = "290px";
+    } else {
+      textEl.style.fontSize = "380px";
     }
+    textEl.textContent = text;
 
-    var stepDelay = 340;
-    var holdAfterComplete = 2200;
-    var step = 0;
+    resetPopupAutoClose(15000);
+  }
 
-    function tick() {
-      for (var k = 0; k < letters.length; k++) {
-        var el = letters[k];
-        var idx = parseInt(el.getAttribute("data-idx"), 10);
-        if (idx < step) {
-          el.classList.add("visible");
-          if (idx === step - 1) {
-            el.classList.add("active-char");
-          } else {
-            el.classList.remove("active-char");
-          }
+  function revealZhPopupImage() {
+    zhPopupStep = 1;
+    var iconEl = document.getElementById("word-popup-icon");
+    var textEl = document.getElementById("word-popup-text");
+    if (zhPopupImage && iconEl) {
+      iconEl.style.display = "table-cell";
+      iconEl.innerHTML = '<img src="' + escapeHtml(zhPopupImage) + '" alt="' + escapeHtml(zhPopupText) + '">';
+      if (textEl) {
+        if (zhPopupText.length >= 4) {
+          textEl.style.fontSize = "185px";
+        } else if (zhPopupText.length === 3) {
+          textEl.style.fontSize = "240px";
         } else {
-          el.classList.remove("visible");
-          el.classList.remove("active-char");
+          textEl.style.fontSize = "330px";
         }
       }
+    }
+    resetPopupAutoClose(15000);
+  }
 
-      if (step < totalChars) {
+  /* ===== 英文串字遊戲 Popup（左圖右特大字、鍵盤大字不粗體、40s 自動關閉） ===== */
+  function renderEnSlots() {
+    var slotsEl = document.getElementById("en-popup-slots");
+    if (!slotsEl) return;
+    var slotCls = "en-slot";
+    if (enTargetWord.length >= 10) slotCls = "en-slot is-small";
+    else if (enTargetWord.length >= 7) slotCls = "en-slot is-med";
+
+    var html = "";
+    var ptr = 0;
+
+    for (var i = 0; i < enTargetWord.length; i++) {
+      var ch = enTargetWord.charAt(i);
+      if (ch === " ") {
+        html += '<span class="' + slotCls + ' is-space"></span>';
+      } else {
+        var val = (ptr < enUserLetters.length) ? enUserLetters[ptr] : "_";
+        html += '<span class="' + slotCls + '">' + escapeHtml(val) + '</span>';
+        ptr++;
+      }
+    }
+    slotsEl.innerHTML = html;
+  }
+
+  function playEnRevealOnce(word) {
+    stopPopupAnimations();
+    var container = document.getElementById("en-popup-slots");
+    if (!container) return;
+
+    var fontSize = "185px";
+    if (word.length >= 12) fontSize = "84px";
+    else if (word.length >= 9) fontSize = "112px";
+    else if (word.length >= 7) fontSize = "140px";
+
+    container.className = "en-popup-reveal";
+    container.style.fontSize = fontSize;
+    container.innerHTML = buildSpellingHtml(word, 0, 'data-popup="1"');
+
+    var letters = container.querySelectorAll(".spell-letter");
+    var total = letters.length;
+    if (total === 0) return;
+
+    var step = 0;
+    function tick() {
+      for (var k = 0; k < letters.length; k++) {
+        if (k < step) {
+          letters[k].classList.add("visible");
+          if (k === step - 1) {
+            letters[k].classList.add("active-char");
+          } else {
+            letters[k].classList.remove("active-char");
+          }
+        }
+      }
+      if (step < total) {
         step++;
-        popupSpellingTimer = setTimeout(tick, stepDelay);
+        popupSpellingTimer = setTimeout(tick, 240);
       } else {
         popupSpellingTimer = setTimeout(function() {
           for (var m = 0; m < letters.length; m++) {
             letters[m].classList.remove("active-char");
           }
-          popupSpellingTimer = setTimeout(function() {
-            step = 0;
-            startPopupSpellingLoop(totalChars);
-          }, 400);
-        }, holdAfterComplete);
+          popupSpellingTimer = null;
+        }, 550);
       }
     }
-
-    popupSpellingTimer = setTimeout(tick, 180);
+    popupSpellingTimer = setTimeout(tick, 120);
   }
 
-  function openWordPopup(text, image, isEnglish) {
-    if (!text) return;
-    var overlay = document.getElementById("word-popup");
+  function checkEnSpelling() {
     var box = document.getElementById("word-popup-box");
-
-    if (popupAutoCloseTimer) {
-      clearTimeout(popupAutoCloseTimer);
-      popupAutoCloseTimer = null;
-    }
-    stopPopupAnimations();
-    restoreWordPopupLayout();
-
-    var iconEl = document.getElementById("word-popup-icon");
-    var textEl = document.getElementById("word-popup-text");
-
-    if (image) {
-      iconEl.style.display = "table-cell";
-      iconEl.innerHTML = '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(text) + '">';
-    } else {
-      iconEl.style.display = "none";
-      iconEl.innerHTML = "";
-    }
-
-    if (isEnglish) {
+    var requiredLen = enLetterIndices.length;
+    if (enUserLetters.length < requiredLen) {
       box.className = "word-popup-box is-en";
-      if (text.length >= 12) {
-        textEl.style.fontSize = "105px";
-      } else if (text.length >= 9) {
-        textEl.style.fontSize = "135px";
-      } else if (text.length >= 7) {
-        textEl.style.fontSize = "165px";
-      } else {
-        textEl.style.fontSize = "195px";
-      }
-      textEl.innerHTML = buildSpellingHtml(text, 0, 'data-popup="1"');
-      overlay.classList.add("show");
-      startPopupSpellingLoop(text.length);
-    } else {
-      box.className = "word-popup-box";
-      if (text.length >= 4) {
-        textEl.style.fontSize = "185px";
-      } else if (text.length === 3) {
-        textEl.style.fontSize = "240px";
-      } else {
-        textEl.style.fontSize = "330px";
-      }
-      textEl.textContent = text;
-      overlay.classList.add("show");
+      return;
     }
 
-    popupAutoCloseTimer = setTimeout(function() {
-      closeWordPopup();
-    }, 10000);
+    var targetLetters = "";
+    for (var i = 0; i < enLetterIndices.length; i++) {
+      targetLetters += enTargetWord.charAt(enLetterIndices[i]).toUpperCase();
+    }
+    var userStr = enUserLetters.join("").toUpperCase();
+
+    if (userStr === targetLetters) {
+      enSolved = true;
+      box.className = "word-popup-box is-en is-correct";
+      playEnRevealOnce(enTargetWord);
+      launchConfetti();
+    } else {
+      box.className = "word-popup-box is-en is-wrong";
+    }
   }
 
-  function openMathPopup(qObj) {
-    if (!qObj) return;
+  function buildKeyboardHtml() {
+    var rows = [
+      ["A","B","C","D","E","F","G","H","I","J"],
+      ["K","L","M","N","O","P","Q","R","S"],
+      ["T","U","V","W","X","Y","Z"]
+    ];
+    var html = "";
+    for (var r = 0; r < rows.length; r++) {
+      html += '<div class="kb-row">';
+      for (var c = 0; c < rows[r].length; c++) {
+        var letter = rows[r][c];
+        html += '<div class="kb-key js-kb-key" data-key="' + letter + '">' + letter + '</div>';
+      }
+      if (r === 2) {
+        html += '<div class="kb-key kb-backspace js-kb-key" data-key="BACK">&#9003;</div>';
+      }
+      html += '</div>';
+    }
+    return html;
+  }
+
+  function openEnWordPopup(text, image) {
+    if (!text) return;
+    currentPopupMode = "en";
+    enTargetWord = text;
+    enUserLetters = [];
+    enLetterIndices = [];
+    enSolved = false;
+
+    for (var i = 0; i < text.length; i++) {
+      if (text.charAt(i) !== " ") {
+        enLetterIndices.push(i);
+      }
+    }
+
     var overlay = document.getElementById("word-popup");
     var box = document.getElementById("word-popup-box");
     var innerEl = document.getElementById("word-popup-inner");
 
-    if (popupAutoCloseTimer) {
-      clearTimeout(popupAutoCloseTimer);
-      popupAutoCloseTimer = null;
-    }
     stopPopupAnimations();
+    clearConfetti();
 
-    box.className = "word-popup-box is-math";
-    var eqHtml = buildMathEquation(qObj);
+    overlay.className = "word-popup-overlay show no-bg-close";
+    box.className = "word-popup-box is-en";
 
-    var totalDots = 0;
-    if (!isNaN(qObj.a) && !isNaN(qObj.b)) {
-      totalDots = qObj.op === "+" ? (qObj.a + qObj.b) : qObj.a;
-    }
-
-    var dotInlineStyle = "";
-    var plusInlineStyle = "";
-    if (totalDots > 15) {
-      dotInlineStyle = ' style="width:56px;height:56px;line-height:48px;font-size:48px;margin:0 2.5px;"';
-      plusInlineStyle = ' style="font-size:62px;margin:0 6px;"';
-    } else if (totalDots > 10) {
-      dotInlineStyle = ' style="width:74px;height:74px;line-height:66px;font-size:66px;margin:0 3.5px;"';
-      plusInlineStyle = ' style="font-size:80px;margin:0 8px;"';
-    }
-
-    var visHtml = "";
-    if (!isNaN(qObj.a) && !isNaN(qObj.b)) {
-      if (qObj.op === "+") {
-        for (var i = 0; i < qObj.a; i++) {
-          visHtml += '<span class="pop-dot pop-dot-red js-math-step"' + dotInlineStyle + '></span>';
-        }
-        visHtml += '<span class="pop-vis-plus js-math-step"' + plusInlineStyle + '>+</span>';
-        for (var j = 0; j < qObj.b; j++) {
-          visHtml += '<span class="pop-dot pop-dot-green js-math-step"' + dotInlineStyle + '></span>';
-        }
-      } else if (qObj.op === "-") {
-        for (var k = 0; k < qObj.a; k++) {
-          visHtml += '<span class="pop-dot pop-dot-green visible js-sub-dot"' + dotInlineStyle + '></span>';
-        }
-      }
-    }
-
+    var imgHtml = image ? '<img src="' + escapeHtml(image) + '" alt="illustration">' : '';
     innerEl.innerHTML =
-      '<div class="math-popup-content">' +
-      '<div class="math-popup-eq">' + eqHtml + '</div>' +
-      '<div class="math-popup-visual">' + visHtml + '</div>' +
+      '<div class="en-popup-layout">' +
+        '<div class="en-popup-top">' +
+          '<div class="en-popup-img-wrap">' + imgHtml + '</div>' +
+          '<div class="en-popup-right">' +
+            '<div class="en-popup-slots" id="en-popup-slots"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="en-keyboard" id="en-keyboard">' + buildKeyboardHtml() + '</div>' +
       '</div>';
 
-    var eqEl = innerEl.querySelector(".math-popup-eq");
-    var fullTextLen = (qObj.lhs + (qObj.hasEq ? " = " + qObj.ans : "")).length;
-    if (eqEl) {
-      if (fullTextLen >= 11) {
-        eqEl.style.fontSize = "190px";
-      } else if (fullTextLen >= 9) {
-        eqEl.style.fontSize = "220px";
-      } else {
-        eqEl.style.fontSize = "245px";
-      }
-    }
+    renderEnSlots();
 
-    overlay.classList.add("show");
-
-    if (!isNaN(qObj.a) && !isNaN(qObj.b)) {
-      if (qObj.op === "+") {
-        var steps = innerEl.querySelectorAll(".js-math-step");
-        var stepIdx = 0;
-        var addDelay = 420;
-
-        function tickAdd() {
-          for (var s = 0; s < steps.length; s++) {
-            if (s < stepIdx) {
-              steps[s].classList.add("visible");
-              if (s === stepIdx - 1) {
-                steps[s].classList.add("active-step");
-              } else {
-                steps[s].classList.remove("active-step");
-              }
+    var keys = innerEl.querySelectorAll(".js-kb-key");
+    for (var k = 0; k < keys.length; k++) {
+      (function(keyEl) {
+        function handleKey(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          resetPopupAutoClose(40000);
+          if (enSolved) return;
+          var key = keyEl.getAttribute("data-key");
+          if (key === "BACK") {
+            if (enUserLetters.length > 0) {
+              enUserLetters.pop();
+              renderEnSlots();
+              checkEnSpelling();
+            }
+          } else {
+            if (enUserLetters.length < enLetterIndices.length) {
+              enUserLetters.push(key);
+              renderEnSlots();
+              checkEnSpelling();
             }
           }
+        }
+        keyEl.addEventListener("click", handleKey);
+        keyEl.addEventListener("touchstart", handleKey);
+      })(keys[k]);
+    }
 
-          if (stepIdx < steps.length) {
-            stepIdx++;
-            popupMathTimer = setTimeout(tickAdd, addDelay);
+    resetPopupAutoClose(40000);
+  }
+
+  /* ===== 算數 Popup（數手指完成後先顯示答案；15s 自動關閉） ===== */
+  function buildHandSvg(side) {
+    if (side === "left") {
+      return (
+        '<svg class="hand-svg" viewBox="0 0 320 300">' +
+          '<rect x="65" y="155" width="190" height="125" rx="45" fill="#fde0b8" stroke="#222222" stroke-width="5"/>' +
+          '<g class="js-finger-group" data-f="1">' +
+            '<rect class="finger-shape" x="28" y="128" width="44" height="92" rx="22" transform="rotate(-32 50 174)"/>' +
+            '<text class="finger-num" x="42" y="176">1</text>' +
+            '<text class="finger-cross" x="42" y="182">&#10005;</text>' +
+          '</g>' +
+          '<g class="js-finger-group" data-f="2">' +
+            '<rect class="finger-shape" x="80" y="38" width="42" height="132" rx="21"/>' +
+            '<text class="finger-num" x="101" y="92">2</text>' +
+            '<text class="finger-cross" x="101" y="102">&#10005;</text>' +
+          '</g>' +
+          '<g class="js-finger-group" data-f="3">' +
+            '<rect class="finger-shape" x="130" y="16" width="42" height="152" rx="21"/>' +
+            '<text class="finger-num" x="151" y="72">3</text>' +
+            '<text class="finger-cross" x="151" y="84">&#10005;</text>' +
+          '</g>' +
+          '<g class="js-finger-group" data-f="4">' +
+            '<rect class="finger-shape" x="180" y="38" width="42" height="132" rx="21"/>' +
+            '<text class="finger-num" x="201" y="92">4</text>' +
+            '<text class="finger-cross" x="201" y="102">&#10005;</text>' +
+          '</g>' +
+          '<g class="js-finger-group" data-f="5">' +
+            '<rect class="finger-shape" x="228" y="72" width="38" height="106" rx="19"/>' +
+            '<text class="finger-num" x="247" y="122">5</text>' +
+            '<text class="finger-cross" x="247" y="130">&#10005;</text>' +
+          '</g>' +
+        '</svg>'
+      );
+    }
+    return (
+      '<svg class="hand-svg" viewBox="0 0 320 300">' +
+        '<rect x="65" y="155" width="190" height="125" rx="45" fill="#fde0b8" stroke="#222222" stroke-width="5"/>' +
+        '<g class="js-finger-group" data-f="6">' +
+          '<rect class="finger-shape" x="54" y="72" width="38" height="106" rx="19"/>' +
+          '<text class="finger-num" x="73" y="122">6</text>' +
+          '<text class="finger-cross" x="73" y="130">&#10005;</text>' +
+        '</g>' +
+        '<g class="js-finger-group" data-f="7">' +
+          '<rect class="finger-shape" x="98" y="38" width="42" height="132" rx="21"/>' +
+          '<text class="finger-num" x="119" y="92">7</text>' +
+          '<text class="finger-cross" x="119" y="102">&#10005;</text>' +
+        '</g>' +
+        '<g class="js-finger-group" data-f="8">' +
+          '<rect class="finger-shape" x="148" y="16" width="42" height="152" rx="21"/>' +
+          '<text class="finger-num" x="169" y="72">8</text>' +
+          '<text class="finger-cross" x="169" y="84">&#10005;</text>' +
+        '</g>' +
+        '<g class="js-finger-group" data-f="9">' +
+          '<rect class="finger-shape" x="198" y="38" width="42" height="132" rx="21"/>' +
+          '<text class="finger-num" x="219" y="92">9</text>' +
+          '<text class="finger-cross" x="219" y="102">&#10005;</text>' +
+        '</g>' +
+        '<g class="js-finger-group" data-f="10">' +
+          '<rect class="finger-shape" x="248" y="128" width="44" height="92" rx="22" transform="rotate(32 270 174)"/>' +
+          '<text class="finger-num" x="278" y="176">10</text>' +
+          '<text class="finger-cross" x="278" y="182">&#10005;</text>' +
+        '</g>' +
+      '</svg>'
+    );
+  }
+
+  function getFingerGroup(container, num) {
+    return container.querySelector('.js-finger-group[data-f="' + num + '"]');
+  }
+
+  function revealMathPopupAnswer(container) {
+    var ansEl = container.querySelector(".math-ans");
+    if (ansEl) {
+      ansEl.className = "math-ans is-shown";
+    }
+  }
+
+  function openMathPopup(qObj) {
+    if (!qObj) return;
+    currentPopupMode = "math";
+    var overlay = document.getElementById("word-popup");
+    var box = document.getElementById("word-popup-box");
+    var innerEl = document.getElementById("word-popup-inner");
+
+    stopPopupAnimations();
+    clearConfetti();
+
+    overlay.className = "word-popup-overlay show";
+    box.className = "word-popup-box is-math";
+    var eqHtml = buildMathEquation(qObj, true);
+
+    var useFingers = !isNaN(qObj.a) && !isNaN(qObj.b) &&
+      ((qObj.op === "+" && (qObj.a + qObj.b) <= 10 && qObj.a >= 0 && qObj.b >= 0) ||
+       (qObj.op === "-" && qObj.a <= 10 && qObj.a >= 0 && qObj.b >= 0));
+
+    if (useFingers) {
+      innerEl.innerHTML =
+        '<div class="math-popup-content">' +
+          '<div class="math-popup-eq">' + eqHtml + '</div>' +
+          '<div class="hands-stage">' + buildHandSvg("left") + buildHandSvg("right") + '</div>' +
+        '</div>';
+
+      if (qObj.op === "+") {
+        var total = qObj.a + qObj.b;
+        var fStep = 1;
+        function tickFingerAdd() {
+          if (fStep <= total) {
+            var grp = getFingerGroup(innerEl, fStep);
+            if (grp) {
+              var shape = grp.querySelector(".finger-shape");
+              var numEl = grp.querySelector(".finger-num");
+              if (shape) {
+                shape.setAttribute("class", "finger-shape " + (fStep <= qObj.a ? "up-red" : "up-green"));
+              }
+              if (numEl) numEl.setAttribute("class", "finger-num show");
+            }
+            var delay = (fStep === qObj.a) ? 700 : 400;
+            fStep++;
+            popupMathTimer = setTimeout(tickFingerAdd, delay);
           } else {
             popupMathTimer = setTimeout(function() {
-              for (var m = 0; m < steps.length; m++) {
-                steps[m].classList.remove("active-step");
-              }
+              revealMathPopupAnswer(innerEl);
               popupMathTimer = null;
-            }, 450);
+            }, 350);
           }
         }
+        popupMathTimer = setTimeout(tickFingerAdd, 260);
+      } else if (qObj.op === "-") {
+        for (var i = 1; i <= qObj.a; i++) {
+          var initGrp = getFingerGroup(innerEl, i);
+          if (initGrp) {
+            var s = initGrp.querySelector(".finger-shape");
+            var n = initGrp.querySelector(".finger-num");
+            if (s) s.setAttribute("class", "finger-shape up-green");
+            if (n) n.setAttribute("class", "finger-num show");
+          }
+        }
+        var toCross = Math.min(qObj.b, qObj.a);
+        var crossed = 0;
+        function tickFingerSub() {
+          if (crossed < toCross) {
+            var targetNum = qObj.a - crossed;
+            var grp = getFingerGroup(innerEl, targetNum);
+            if (grp) {
+              var s2 = grp.querySelector(".finger-shape");
+              var n2 = grp.querySelector(".finger-num");
+              var x2 = grp.querySelector(".finger-cross");
+              if (s2) s2.setAttribute("class", "finger-shape is-folded");
+              if (n2) n2.setAttribute("class", "finger-num");
+              if (x2) x2.setAttribute("class", "finger-cross show");
+            }
+            crossed++;
+            popupMathTimer = setTimeout(tickFingerSub, 500);
+          } else {
+            popupMathTimer = setTimeout(function() {
+              revealMathPopupAnswer(innerEl);
+              popupMathTimer = null;
+            }, 350);
+          }
+        }
+        if (toCross > 0) {
+          popupMathTimer = setTimeout(tickFingerSub, 650);
+        } else {
+          popupMathTimer = setTimeout(function() {
+            revealMathPopupAnswer(innerEl);
+            popupMathTimer = null;
+          }, 500);
+        }
+      }
+    } else {
+      var visHtml = "";
+      if (!isNaN(qObj.a) && !isNaN(qObj.b)) {
+        if (qObj.op === "+") {
+          for (var d1 = 0; d1 < qObj.a; d1++) {
+            visHtml += '<span class="pop-dot pop-dot-red js-math-step"></span>';
+          }
+          visHtml += '<span class="pop-vis-plus js-math-step">+</span>';
+          for (var d2 = 0; d2 < qObj.b; d2++) {
+            visHtml += '<span class="pop-dot pop-dot-green js-math-step"></span>';
+          }
+        } else if (qObj.op === "-") {
+          for (var d3 = 0; d3 < qObj.a; d3++) {
+            visHtml += '<span class="pop-dot pop-dot-green visible js-sub-dot"></span>';
+          }
+        }
+      }
+      innerEl.innerHTML =
+        '<div class="math-popup-content">' +
+          '<div class="math-popup-eq">' + eqHtml + '</div>' +
+          '<div class="math-popup-visual">' + visHtml + '</div>' +
+        '</div>';
 
-        popupMathTimer = setTimeout(tickAdd, 220);
+      if (qObj.op === "+") {
+        var steps = innerEl.querySelectorAll(".js-math-step");
+        var si = 0;
+        function tickDotAdd() {
+          if (si < steps.length) {
+            steps[si].classList.add("visible");
+            si++;
+            popupMathTimer = setTimeout(tickDotAdd, 260);
+          } else {
+            popupMathTimer = setTimeout(function() {
+              revealMathPopupAnswer(innerEl);
+              popupMathTimer = null;
+            }, 300);
+          }
+        }
+        popupMathTimer = setTimeout(tickDotAdd, 200);
       } else if (qObj.op === "-") {
         var dots = innerEl.querySelectorAll(".js-sub-dot");
-        var total = dots.length;
-        var toCross = Math.min(qObj.b, total);
-        var crossedCount = 0;
-        var subDelay = 480;
-
-        function tickSub() {
-          for (var d = 0; d < dots.length; d++) {
-            dots[d].classList.remove("active-step");
-          }
-          if (crossedCount < toCross) {
-            var targetIdx = total - 1 - crossedCount;
-            var targetDot = dots[targetIdx];
-            if (targetDot) {
-              targetDot.className = "pop-dot pop-dot-crossed visible active-step js-sub-dot";
-              targetDot.innerHTML = "&#10005;";
+        var ci = 0;
+        var limit = Math.min(qObj.b, dots.length);
+        function tickDotSub() {
+          if (ci < limit) {
+            var td = dots[dots.length - 1 - ci];
+            if (td) {
+              td.className = "pop-dot pop-dot-crossed visible js-sub-dot";
+              td.innerHTML = "&#10005;";
             }
-            crossedCount++;
-            popupMathTimer = setTimeout(tickSub, subDelay);
+            ci++;
+            popupMathTimer = setTimeout(tickDotSub, 340);
           } else {
-            popupMathTimer = null;
+            popupMathTimer = setTimeout(function() {
+              revealMathPopupAnswer(innerEl);
+              popupMathTimer = null;
+            }, 300);
           }
         }
-
-        if (toCross > 0) {
-          popupMathTimer = setTimeout(tickSub, 550);
+        if (limit > 0) {
+          popupMathTimer = setTimeout(tickDotSub, 450);
+        } else {
+          revealMathPopupAnswer(innerEl);
         }
       }
     }
 
-    popupAutoCloseTimer = setTimeout(function() {
-      closeWordPopup();
-    }, 10000);
+    resetPopupAutoClose(15000);
   }
 
   function closeWordPopup() {
     stopPopupAnimations();
+    clearConfetti();
+    currentPopupMode = "";
     var overlay = document.getElementById("word-popup");
     if (overlay) {
-      overlay.classList.remove("show");
+      overlay.className = "word-popup-overlay";
     }
     if (popupAutoCloseTimer) {
       clearTimeout(popupAutoCloseTimer);
@@ -1045,20 +1703,40 @@
     }
   }
 
-  var popupOverlay = document.getElementById("word-popup");
-  if (popupOverlay) {
-    popupOverlay.addEventListener("click", function(e) {
+  var closeBtn = document.getElementById("popup-close-btn");
+  if (closeBtn) {
+    function handleCloseBtn(e) {
       e.preventDefault();
       e.stopPropagation();
       closeWordPopup();
-    });
-    popupOverlay.addEventListener("touchstart", function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      closeWordPopup();
-    });
+    }
+    closeBtn.addEventListener("click", handleCloseBtn);
+    closeBtn.addEventListener("touchstart", handleCloseBtn);
   }
 
+  var popupOverlay = document.getElementById("word-popup");
+  if (popupOverlay) {
+    function handleOverlayTap(e) {
+      if (currentPopupMode === "en") {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      if (currentPopupMode === "zh") {
+        if (zhPopupStep === 0 && zhPopupImage) {
+          revealZhPopupImage();
+        } else {
+          closeWordPopup();
+        }
+      } else {
+        closeWordPopup();
+      }
+    }
+    popupOverlay.addEventListener("click", handleOverlayTap);
+    popupOverlay.addEventListener("touchstart", handleOverlayTap);
+  }
+
+  /* ===== 時鐘（修正 ID 為 live-clock） ===== */
   function updateClock() {
     var d = new Date();
     var h = d.getHours();
@@ -1071,10 +1749,10 @@
       el.innerHTML = h + ":" + pad2(m) + " " + ampm;
     }
   }
-
   updateClock();
   setInterval(updateClock, 1000);
 
+  /* ===== CSV 讀取 ===== */
   function parseCSV(text) {
     if (!text) return [];
     text = stripBOM(text);
@@ -1123,20 +1801,34 @@
     }
   }
 
-  function renderEvents(list) {
-    if (!list || list.length === 0) {
-      document.getElementById("event-list").innerHTML =
-        '<div class="no-event-item">今天沒有任何活動<br>No events today</div>';
-      return;
+  /* ===== 聖經金句 ===== */
+  var fallbackVerses = [
+    { text: "你要專心仰賴耶和華，不可倚靠自己的聰明。", ref: "箴言 3:5" },
+    { text: "我靠著那加給我力量的，凡事都能做。", ref: "腓立比書 4:13" },
+    { text: "喜樂的心，乃是良藥。", ref: "箴言 17:22" }
+  ];
+
+  function renderRandomVerse(list) {
+    var pool = (list && list.length > 0) ? list : fallbackVerses;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    var vt = document.getElementById("verse-text");
+    var vr = document.getElementById("verse-ref");
+    var fullLen = (pick.text || "").length + (pick.ref || "").length;
+    if (fullLen >= 34) {
+      vt.style.fontSize = "34px";
+      vr.style.fontSize = "34px";
+    } else if (fullLen >= 26) {
+      vt.style.fontSize = "38px";
+      vr.style.fontSize = "38px";
+    } else {
+      vt.style.fontSize = "46px";
+      vr.style.fontSize = "46px";
     }
-    var eventHtml = "";
-    for (var j = 0; j < list.length; j++) {
-      eventHtml += '<div class="event-item"><span class="event-time">' +
-        escapeHtml(list[j].time) + '</span>' + escapeHtml(list[j].title) + '</div>';
-    }
-    document.getElementById("event-list").innerHTML = eventHtml;
+    vt.textContent = pick.text;
+    vr.textContent = pick.ref || "";
   }
 
+  /* ===== 認字區塊（英文完整顯示停留 3 秒後重複） ===== */
   function startSpellingLoop() {
     if (spellingTimer) {
       clearTimeout(spellingTimer);
@@ -1161,7 +1853,7 @@
 
     var totalSteps = Math.max(maxPerCard[0], maxPerCard[1]);
     var stepDelay = 320;
-    var holdAfterComplete = 2500;
+    var holdAfterComplete = 3000;
     var step = 0;
 
     function tick() {
@@ -1237,7 +1929,11 @@
           var txt = cardEl.getAttribute("data-text");
           var img = cardEl.getAttribute("data-image");
           var isEn = cardEl.getAttribute("data-en") === "1";
-          openWordPopup(txt, img, isEn);
+          if (isEn) {
+            openEnWordPopup(txt, img);
+          } else {
+            openZhWordPopup(txt, img);
+          }
         }
         cardEl.addEventListener("click", handleTrigger);
         cardEl.addEventListener("touchstart", handleTrigger);
@@ -1247,6 +1943,7 @@
     startSpellingLoop();
   }
 
+  /* ===== 數學區塊 ===== */
   function parseMathItem(item) {
     var clean = trimStr(item);
     var eqIdx = clean.indexOf("=");
@@ -1275,23 +1972,17 @@
       }
     }
 
-    return {
-      lhs: lhs,
-      hasEq: eqIdx !== -1,
-      ans: rhs,
-      op: op,
-      a: a,
-      b: b
-    };
+    return { lhs: lhs, hasEq: eqIdx !== -1, ans: rhs, op: op, a: a, b: b };
   }
 
-  function buildMathEquation(qObj) {
+  function buildMathEquation(qObj, hideAns) {
+    var ansCls = hideAns ? "math-ans is-hidden" : "math-ans";
     if (!isNaN(qObj.a) && !isNaN(qObj.b) && qObj.op === "+") {
-      return '<span class="num-red">' + qObj.a + '</span> + <span class="num-green">' + qObj.b + '</span> = <span class="math-ans">' + escapeHtml(String(qObj.ans)) + '</span>';
+      return '<span class="num-red">' + qObj.a + '</span> + <span class="num-green">' + qObj.b + '</span> = <span class="' + ansCls + '">' + escapeHtml(String(qObj.ans)) + '</span>';
     } else if (!isNaN(qObj.a) && !isNaN(qObj.b) && qObj.op === "-") {
-      return '<span class="num-green">' + qObj.a + '</span> - <span class="num-red">' + qObj.b + '</span> = <span class="math-ans">' + escapeHtml(String(qObj.ans)) + '</span>';
+      return '<span class="num-green">' + qObj.a + '</span> - <span class="num-red">' + qObj.b + '</span> = <span class="' + ansCls + '">' + escapeHtml(String(qObj.ans)) + '</span>';
     }
-    return escapeHtml(qObj.lhs) + (qObj.hasEq ? ' = <span class="math-ans">' + escapeHtml(String(qObj.ans)) + '</span>' : '');
+    return escapeHtml(qObj.lhs) + (qObj.hasEq ? ' = <span class="' + ansCls + '">' + escapeHtml(String(qObj.ans)) + '</span>' : '');
   }
 
   function buildMathVisual(qObj) {
@@ -1328,7 +2019,6 @@
       if (!item) continue;
       questions.push(parseMathItem(item));
     }
-
     if (questions.length === 0) {
       var defaults = ["3 + 2 = 5", "5 - 3 = 2", "4 + 3 = 7", "8 - 3 = 5"];
       for (var k = 0; k < defaults.length; k++) {
@@ -1338,11 +2028,9 @@
 
     var mathHtml = "";
     for (var m = 0; m < questions.length && m < 4; m++) {
-      var eqHtml = buildMathEquation(questions[m]);
-      var visHtml = buildMathVisual(questions[m]);
       mathHtml += '<div class="math-card-wrap"><div class="math-item js-math-trigger" data-idx="' + m + '">' +
-        '<div class="math-eq">' + eqHtml + '</div>' +
-        '<div class="math-visual">' + visHtml + '</div>' +
+        '<div class="math-eq">' + buildMathEquation(questions[m], false) + '</div>' +
+        '<div class="math-visual">' + buildMathVisual(questions[m]) + '</div>' +
         '</div></div>';
     }
 
@@ -1366,12 +2054,12 @@
     }
   }
 
+  /* ===== 月曆 ===== */
   var now = new Date();
   var year = now.getFullYear();
   var month = now.getMonth();
   var todayDate = now.getDate();
   var weekdayStr = WEEKDAYS[now.getDay()];
-  var todayKey = formatKey(now);
 
   document.getElementById("cal-title").innerHTML = year + "年" + (month + 1) + "月 " + EN_MONTHS[month];
   var firstDay = new Date(year, month, 1).getDay();
@@ -1409,6 +2097,7 @@
     '<div class="today-bold-line">今天是 ' + year + '年 ' + (now.getMonth() + 1) + '月 ' + now.getDate() + '日 星期' + weekdayStr + '</div>' +
     '<div class="sub-date-line">明天是 ' + (tomorrow.getMonth() + 1) + '月 ' + tomorrow.getDate() + '日 星期' + tomWeekday + ' &#10145;&#65039;</div>';
 
+  /* ===== 初始化預設與讀取 CSV ===== */
   var fallbackZhWords = [
     { image: "img/error.png", text: "蘋果" },
     { image: "img/error.png", text: "巴士" },
@@ -1421,19 +2110,19 @@
   ];
   var fallbackMath = ["3 + 2 = 5", "5 - 3 = 2", "4 + 3 = 7", "8 - 3 = 5"];
 
-  renderEvents([]);
+  renderRandomVerse(fallbackVerses);
   renderWords(fallbackZhWords, fallbackEnWords);
   renderMath(fallbackMath);
 
-  loadCSV("events.csv", function(rows) {
-    var todayEvents = [];
+  loadCSV("verses.csv", function(rows) {
+    var list = [];
     for (var i = 1; i < rows.length; i++) {
-      if (rows[i].length < 3) continue;
-      if (trimStr(rows[i][0]) === todayKey) {
-        todayEvents.push({ time: rows[i][1], title: rows[i][2] });
-      }
+      if (rows[i].length < 1) continue;
+      var vText = trimStr(rows[i][0]);
+      var vRef = rows[i].length >= 2 ? trimStr(rows[i][1]) : "";
+      if (vText) list.push({ text: vText, ref: vRef });
     }
-    renderEvents(todayEvents);
+    if (list.length > 0) renderRandomVerse(list);
   });
 
   loadCSV("words.csv", function(rows) {
@@ -1445,11 +2134,9 @@
       if (!txtVal) continue;
       allRows.push({ image: imgVal, text: txtVal });
     }
-
     var zhItems = [];
     var enItems = [];
     var isAsciiWord = /^[A-Za-z0-9\s'-]+$/;
-
     for (var j = 0; j < allRows.length; j++) {
       var r = allRows[j];
       if (!isAsciiWord.test(r.text) && zhItems.length < 4) {
@@ -1458,10 +2145,7 @@
         enItems.push({ image: r.image || "img/error.png", text: r.text });
       }
     }
-
-    var finalZh = zhItems.length > 0 ? zhItems : fallbackZhWords;
-    var finalEn = enItems.length > 0 ? enItems : fallbackEnWords;
-    renderWords(finalZh, finalEn);
+    renderWords(zhItems.length > 0 ? zhItems : fallbackZhWords, enItems.length > 0 ? enItems : fallbackEnWords);
   });
 
   loadCSV("math.csv", function(rows) {
