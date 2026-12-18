@@ -1838,12 +1838,12 @@
     if (userStr === targetStr) {
       mathQuizSolved = true;
       box.className = "word-popup-box is-math-quiz is-correct";
-      if (fb) fb.textContent = "答對了！";
+      if (fb) fb.textContent = "正確Correct";
       launchConfetti();
       playMathFingerAnimation(qObj);
     } else {
       box.className = "word-popup-box is-math-quiz is-wrong";
-      if (fb) fb.textContent = "再試一次！";
+      if (fb) fb.textContent = "Try again";
     }
   }
 
