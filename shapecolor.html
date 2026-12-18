@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Shapes &amp; Colors</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    width: 100%;
+    width: 100vw;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: #FFFFFF;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .stage {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background-color: #FFFFFF;
+    overflow: hidden;
+  }
+
+  .screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: #FFFFFF;
+    overflow: hidden;
+  }
+
+  .screen.is-hidden {
+    display: none;
+  }
+
+  .shape-item {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    will-change: transform;
+  }
+
+  .shape-item.is-interactive {
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  .shape-item.is-interactive:active {
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+
+  .shape-item svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Bottom-right circular refresh button (icon only) */
+  .refresh-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 3px solid #222222;
+    background-color: rgba(255, 255, 255, 0.94);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 50;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    outline: none;
+    padding: 0;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+  }
+
+  .refresh-btn:active {
+    transform: scale(0.92);
+    background-color: #EFEFEF;
+  }
+
+  .refresh-btn svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Top-right circular close button (icon only) */
+  .close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 3px solid #222222;
+    background-color: rgba(255, 255, 255, 0.94);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 60;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    outline: none;
+    padding: 0;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+  }
+
+  .close-btn:active {
+    transform: scale(0.92);
+    background-color: #FFE5E5;
+  }
+
+  .close-btn svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Landscape rotate hint shown only on narrow portrait screens */
+  .rotate-hint {
+    display: none;
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: rgba(17, 17, 17, 0.88);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  @media (orientation: portrait) and (max-width: 900px) {
+    .rotate-hint {
+      display: block;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <!-- Original Screen: 8 huge unique shapes in 8 unique colors -->
+    <div class="screen" id="main-screen">
+      <div id="main-layer"></div>
+      <button type="button" class="refresh-btn" id="refresh-btn" aria-label="Refresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+          <polyline points="21 3 21 9 15 9"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Picked Shape Screen: static upright collision-free filled view -->
+    <div class="screen is-hidden" id="detail-screen">
+      <div id="detail-layer"></div>
+      <button type="button" class="close-btn" id="close-btn" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="rotate-hint">Please rotate your tablet horizontally for the best view.</div>
+
+<script>
+(function() {
+  "use strict";
+
+  var SHAPES = [
+    "square",
+    "rectangle",
+    "circle",
+    "star",
+    "heart",
+    "oval",
+    "cross",
+    "triangle"
+  ];
+
+  var COLORS = [
+    { name: "red",    hex: "#FF0000" },
+    { name: "blue",   hex: "#0000FF" },
+    { name: "green",  hex: "#008000" },
+    { name: "yellow", hex: "#FFFF00" },
+    { name: "orange", hex: "#FFA500" },
+    { name: "pink",   hex: "#FF69B4" },
+    { name: "brown",  hex: "#8B4513" },
+    { name: "black",  hex: "#000000" }
+  ];
+
+  var INACTIVITY_MS = 10000;
+  var REPEAT_COUNT = 3;
+  var mainItems = [];
+  var detailItems = [];
+  var activeShape = null;
+  var inactivityTimer = null;
+  var speechRepeatTimer = null;
+  var speechFallbackTimer = null;
+  var speechSessionId = 0;
+  var cachedFemaleVoice = null;
+  var cachedCantoneseVoice = null;
+  var lastTouchEnd = 0;
+
+  var COLOR_NAMES_EN = {
+    "#FF0000": "Red",
+    "#0000FF": "Blue",
+    "#008000": "Green",
+    "#FFFF00": "Yellow",
+    "#FFA500": "Orange",
+    "#FF69B4": "Pink",
+    "#8B4513": "Brown",
+    "#000000": "Black"
+  };
+
+  var COLOR_NAMES_YUE = {
+    "#FF0000": "紅色",
+    "#0000FF": "藍色",
+    "#008000": "綠色",
+    "#FFFF00": "黃色",
+    "#FFA500": "橙色",
+    "#FF69B4": "粉紅色",
+    "#8B4513": "啡色",
+    "#000000": "黑色"
+  };
+
+  var SHAPE_NAMES = {
+    square: "Square",
+    rectangle: "Rectangle",
+    circle: "Circle",
+    star: "Star",
+    heart: "Heart",
+    oval: "Oval",
+    cross: "Cross",
+    triangle: "Triangle"
+  };
+
+  var SHAPE_NAMES_YUE = {
+    square: "正方形",
+    rectangle: "長方形",
+    circle: "圓形",
+    star: "星形",
+    heart: "心形",
+    oval: "橢圓形",
+    cross: "十字形",
+    triangle: "三角形"
+  };
+
+  /* Find the best available female English voice on the device */
+  function getFemaleEnglishVoice() {
+    try {
+      if (!window.speechSynthesis || typeof window.speechSynthesis.getVoices !== "function") {
+        return null;
+      }
+      var voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) {
+        return cachedFemaleVoice;
+      }
+
+      var preferredNames = [
+        "samantha", "karen", "moira", "tessa", "victoria", "veena", "fiona",
+        "allison", "ava", "susan", "zoe", "google us english", "google uk english female",
+        "zira", "hazel", "catherine", "aria", "jenny", "libby", "sonia"
+      ];
+
+      var bestVoice = null;
+      var bestScore = -1;
+
+      for (var i = 0; i < voices.length; i++) {
+        var v = voices[i];
+        var lang = (v.lang || "").toLowerCase();
+        if (lang.indexOf("en") !== 0) {
+          continue;
+        }
+        var name = (v.name || "").toLowerCase();
+        var score = 1;
+
+        if (lang.indexOf("en-us") === 0) {
+          score += 2;
+        }
+        if (name.indexOf("female") !== -1 || name.indexOf("woman") !== -1) {
+          score += 10;
+        }
+        for (var p = 0; p < preferredNames.length; p++) {
+          if (name.indexOf(preferredNames[p]) !== -1) {
+            score += 20;
+            break;
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestVoice = v;
+        }
+      }
+
+      if (bestVoice) {
+        cachedFemaleVoice = bestVoice;
+      }
+      return bestVoice || cachedFemaleVoice;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* Find the best available female Cantonese (zh-HK) voice on the device */
+  function getFemaleCantoneseVoice() {
+    try {
+      if (!window.speechSynthesis || typeof window.speechSynthesis.getVoices !== "function") {
+        return null;
+      }
+      var voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) {
+        return cachedCantoneseVoice;
+      }
+
+      var preferredNames = [
+        "sin-ji", "sinji", "tracy", "hsin", "wan-lung", "cantonese",
+        "hong kong", "zh-hk", "yue"
+      ];
+
+      var bestVoice = null;
+      var bestScore = -1;
+
+      for (var i = 0; i < voices.length; i++) {
+        var v = voices[i];
+        var lang = (v.lang || "").toLowerCase();
+        var name = (v.name || "").toLowerCase();
+        var isCantonese = (lang.indexOf("zh-hk") === 0 || lang.indexOf("yue") === 0 || name.indexOf("cantonese") !== -1 || name.indexOf("hong kong") !== -1);
+        if (!isCantonese) {
+          continue;
+        }
+
+        var score = 1;
+        if (lang.indexOf("zh-hk") === 0 || lang.indexOf("yue") === 0) {
+          score += 5;
+        }
+        if (name.indexOf("female") !== -1 || name.indexOf("woman") !== -1) {
+          score += 10;
+        }
+        for (var p = 0; p < preferredNames.length; p++) {
+          if (name.indexOf(preferredNames[p]) !== -1) {
+            score += 20;
+            break;
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestVoice = v;
+        }
+      }
+
+      if (bestVoice) {
+        cachedCantoneseVoice = bestVoice;
+      }
+      return bestVoice || cachedCantoneseVoice;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* Stop any ongoing speech and clear repeat timers immediately */
+  function stopSpeechLoop() {
+    speechSessionId++;
+    if (speechRepeatTimer !== null) {
+      clearTimeout(speechRepeatTimer);
+      speechRepeatTimer = null;
+    }
+    if (speechFallbackTimer !== null) {
+      clearTimeout(speechFallbackTimer);
+      speechFallbackTimer = null;
+    }
+    try {
+      if (window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
+        window.speechSynthesis.cancel();
+      }
+    } catch (e) {
+      /* Ignore cancel errors */
+    }
+  }
+
+  /* Continuously alternate English then Cantonese in a slower female voice with a 1-second gap after each pair */
+  function speakShapeLoop(shapeType, colorHex) {
+    stopSpeechLoop();
+    var currentSession = speechSessionId;
+    var hexKey = (colorHex || "").toUpperCase();
+
+    var enColor = COLOR_NAMES_EN[hexKey] || "";
+    var enShape = SHAPE_NAMES[shapeType] || shapeType;
+    var yueColor = COLOR_NAMES_YUE[hexKey] || "";
+    var yueShape = SHAPE_NAMES_YUE[shapeType] || enShape;
+
+    var sequence = [
+      { text: enColor,  lang: "en-US", getVoice: getFemaleEnglishVoice,   gapAfter: 250 },
+      { text: enShape,  lang: "en-US", getVoice: getFemaleEnglishVoice,   gapAfter: 400 },
+      { text: yueColor, lang: "zh-HK", getVoice: getFemaleCantoneseVoice, gapAfter: 250 },
+      { text: yueShape, lang: "zh-HK", getVoice: getFemaleCantoneseVoice, gapAfter: 1000 }
+    ];
+
+    var repeatDone = 0;
+
+    function speakText(text, langCode, voiceObj, onDone) {
+      if (currentSession !== speechSessionId || activeShape === null) {
+        return;
+      }
+      try {
+        if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function" || !text) {
+          onDone();
+          return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        var utter = new window.SpeechSynthesisUtterance(text);
+        utter.lang = langCode;
+        utter.rate = 0.68;
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+
+        if (voiceObj) {
+          utter.voice = voiceObj;
+        }
+
+        var finished = false;
+        function finishStep() {
+          if (finished || currentSession !== speechSessionId || activeShape === null) {
+            return;
+          }
+          finished = true;
+          if (speechFallbackTimer !== null) {
+            clearTimeout(speechFallbackTimer);
+            speechFallbackTimer = null;
+          }
+          onDone();
+        }
+
+        utter.onend = finishStep;
+        utter.onerror = finishStep;
+
+        /* Safe fallback in case onend does not fire on some tablet browsers */
+        speechFallbackTimer = setTimeout(finishStep, 3500);
+
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        onDone();
+      }
+    }
+
+    function runStep(stepIdx) {
+      if (currentSession !== speechSessionId || activeShape === null) {
+        return;
+      }
+      if (stepIdx >= sequence.length) {
+        repeatDone++;
+        if (repeatDone >= REPEAT_COUNT) {
+          closeDetailScreen();
+          return;
+        }
+        runStep(0);
+        return;
+      }
+
+      var item = sequence[stepIdx];
+      speakText(item.text, item.lang, item.getVoice(), function() {
+        if (currentSession !== speechSessionId || activeShape === null) {
+          return;
+        }
+        speechRepeatTimer = setTimeout(function() {
+          runStep(stepIdx + 1);
+        }, item.gapAfter);
+      });
+    }
+
+    runStep(0);
+  }
+
+  try {
+    if (window.speechSynthesis && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+      window.speechSynthesis.onvoiceschanged = function() {
+        getFemaleEnglishVoice();
+        getFemaleCantoneseVoice();
+      };
+    }
+    getFemaleEnglishVoice();
+    getFemaleCantoneseVoice();
+  } catch (e) {
+    /* Ignore voice preload errors */
+  }
+  /* Prevent double-tap zoom, pinch zoom, and context menus on tablets */
+  document.addEventListener("touchend", function(e) {
+    var now = new Date().getTime();
+    if (now - lastTouchEnd <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+
+  document.addEventListener("gesturestart", function(e) { e.preventDefault(); });
+  document.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+
+  function randRange(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function shuffleArray(arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function getScreenSize(el) {
+    var w = el && el.clientWidth ? el.clientWidth : (window.innerWidth || 1024);
+    var h = el && el.clientHeight ? el.clientHeight : (window.innerHeight || 768);
+    return { w: Math.max(320, w), h: Math.max(240, h) };
+  }
+
+  /* Width-to-height aspect ratio for each shape */
+  function getShapeAspect(type) {
+    if (type === "rectangle") return 2.2;
+    if (type === "oval") return 1.6;
+    if (type === "triangle") return 1.15;
+    if (type === "heart") return 1.05;
+    return 1.0;
+  }
+
+  /* Crisp inline SVG markup for each shape (strictly upright 0-degree rotation) */
+  function buildShapeSvg(type, colorHex) {
+    var strokeAttr = "";
+    if (colorHex.toUpperCase() === "#FFFF00") {
+      strokeAttr = ' stroke="#D4B800" stroke-width="2" stroke-linejoin="miter"';
+    }
+
+    if (type === "square") {
+      return '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">' +
+             '<rect x="1" y="1" width="98" height="98" fill="' + colorHex + '"' + strokeAttr + '/>' +
+             '</svg>';
+    }
+
+    if (type === "rectangle") {
+      return '<svg viewBox="0 0 220 100" preserveAspectRatio="xMidYMid meet">' +
+             '<rect x="1" y="1" width="218" height="98" fill="' + colorHex + '"' + strokeAttr + '/>' +
+             '</svg>';
+    }
+
+    if (type === "circle") {
+      return '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">' +
+             '<circle cx="50" cy="50" r="49" fill="' + colorHex + '"' + strokeAttr + '/>' +
+             '</svg>';
+    }
+
+    if (type === "oval") {
+      return '<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid meet">' +
+             '<ellipse cx="80" cy="50" rx="79" ry="49" fill="' + colorHex + '"' + strokeAttr + '/>' +
+             '</svg>';
+    }
+
+    if (type === "triangle") {
+      return '<svg viewBox="0 0 115 100" preserveAspectRatio="xMidYMid meet">' +
+             '<polygon points="57.5,1 114,99 1,99" fill="' + colorHex + '"' + strokeAttr + '/>' +
+             '</svg>';
+    }
+
+    if (type === "cross") {
+      return '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">' +
+             '<path d="M33 1 H67 V33 H99 V67 H67 V99 H33 V67 H1 V33 H33 Z" fill="' + colorHex + '"' + strokeAttr + '/>' +
+             '</svg>';
+    }
+
+    if (type === "star") {
+      return '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">' +
+             '<polygon points="50,1 62,36 99,36 69,58 80,95 50,73 20,95 31,58 1,36 38,36" fill="' + colorHex + '"' + strokeAttr + '/>' +
+             '</svg>';
+    }
+
+    if (type === "heart") {
+      /* Classic geometric heart: two full rounded top lobes, sharp V-cleft, straighter taper to crisp bottom point */
+      return '<svg viewBox="0 0 105 100" preserveAspectRatio="xMidYMid meet">' +
+             '<path d="M52.5 98 L9.5 52.5 C-1 41.5 -1 22 10 11 C21 0 38.5 2 48.5 14 L52.5 19 L56.5 14 C66.5 2 84 0 95 11 C106 22 106 41.5 95.5 52.5 Z" fill="' + colorHex + '"' + strokeAttr + '/>' +
+             '</svg>';
+    }
+
+    return "";
+  }
+
+  /* Bind fast touch + click without double firing */
+  function bindTap(el, handler) {
+    if (!el) return;
+    var touched = false;
+    el.addEventListener("touchstart", function(e) {
+      touched = true;
+      handler(e);
+    }, { passive: false });
+    el.addEventListener("click", function(e) {
+      if (touched) {
+        touched = false;
+        return;
+      }
+      handler(e);
+    });
+  }
+
+  /* Check strict bounding-box overlap with padding gap */
+  function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh, gap) {
+    return Math.abs(ax - bx) < (aw + bw) / 2 + gap &&
+           Math.abs(ay - by) < (ah + bh) / 2 + gap;
+  }
+
+  /* Check overlap with reserved corner button box */
+  function hitsCornerButton(cx, cy, w, h, btnLeft, btnTop, btnRight, btnBottom, gap) {
+    var left = cx - w / 2 - gap;
+    var right = cx + w / 2 + gap;
+    var top = cy - h / 2 - gap;
+    var bottom = cy + h / 2 + gap;
+    return !(right < btnLeft || left > btnRight || bottom < btnTop || top > btnBottom);
+  }
+
+  /*
+   * Original screen layout:
+   * Maximized 4x2 grid with minimal outer padding (10px) and gap (8px).
+   * Each shape fills 88%-95% of its cell's limiting dimension (96% width for 2.2:1 rectangle)
+   * with playful jitter inside the remaining margin and zero overlap.
+   */
+  function generateMainLayout() {
+    var mainScreen = document.getElementById("main-screen");
+    var size = getScreenSize(mainScreen);
+    var viewW = size.w;
+    var viewH = size.h;
+
+    var shuffledShapes = shuffleArray(SHAPES);
+    var shuffledColors = shuffleArray(COLORS);
+
+    var cols = 4;
+    var rows = 2;
+    var padX = 10;
+    var padY = 10;
+    var gap = 8;
+
+    var cellW = (viewW - padX * 2 - gap * (cols - 1)) / cols;
+    var cellH = (viewH - padY * 2 - gap * (rows - 1)) / rows;
+
+    /* Reserved zone for bottom-right refresh button (50px + 10px margin) */
+    var rfLeft = viewW - 68;
+    var rfTop = viewH - 68;
+    var rfRight = viewW;
+    var rfBottom = viewH;
+
+    var slotIndices = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7]);
+    var items = [];
+
+    for (var i = 0; i < 8; i++) {
+      var shapeType = shuffledShapes[i];
+      var colorObj = shuffledColors[i];
+      var aspect = getShapeAspect(shapeType);
+
+      var slot = slotIndices[i];
+      var col = slot % cols;
+      var row = Math.floor(slot / cols);
+
+      var availW = cellW;
+      var availH = cellH;
+
+      if (col === cols - 1 && row === rows - 1) {
+        availH = Math.max(cellH * 0.80, cellH - 28);
+      }
+
+      var scaleFactor = (shapeType === "rectangle") ? 0.96 : randRange(0.88, 0.95);
+      var maxW = availW * scaleFactor;
+      var maxH = availH * scaleFactor;
+
+      var w = maxW;
+      var h = w / aspect;
+      if (h > maxH) {
+        h = maxH;
+        w = h * aspect;
+      }
+
+      var cellLeft = padX + col * (cellW + gap);
+      var cellTop = padY + row * (cellH + gap);
+
+      var centerX = cellLeft + cellW / 2;
+      var centerY = cellTop + availH / 2;
+
+      var maxJitterX = Math.max(0, (cellW - w) / 2);
+      var maxJitterY = Math.max(0, (availH - h) / 2);
+
+      var cx = centerX + randRange(-maxJitterX, maxJitterX);
+      var cy = centerY + randRange(-maxJitterY, maxJitterY);
+
+      if (hitsCornerButton(cx, cy, w, h, rfLeft, rfTop, rfRight, rfBottom, 6)) {
+        cy = Math.max(padY + h / 2, rfTop - h / 2 - 6);
+      }
+
+      items.push({
+        type: shapeType,
+        color: colorObj.hex,
+        col: col,
+        row: row,
+        aspect: aspect,
+        scaleFactor: scaleFactor,
+        jx: maxJitterX > 0 ? (cx - centerX) / maxJitterX : 0,
+        jy: maxJitterY > 0 ? (cy - centerY) / maxJitterY : 0
+      });
+    }
+
+    mainItems = items;
+  }
+
+  /* Render original screen preserving exact pairing, cell assignment, and relative jitter */
+  function renderMainScreen() {
+    var mainScreen = document.getElementById("main-screen");
+    var layer = document.getElementById("main-layer");
+    if (!layer) return;
+
+    var size = getScreenSize(mainScreen);
+    var viewW = size.w;
+    var viewH = size.h;
+
+    var cols = 4;
+    var rows = 2;
+    var padX = 10;
+    var padY = 10;
+    var gap = 8;
+
+    var cellW = (viewW - padX * 2 - gap * (cols - 1)) / cols;
+    var cellH = (viewH - padY * 2 - gap * (rows - 1)) / rows;
+
+    var rfLeft = viewW - 68;
+    var rfTop = viewH - 68;
+    var rfRight = viewW;
+    var rfBottom = viewH;
+
+    layer.innerHTML = "";
+
+    for (var i = 0; i < mainItems.length; i++) {
+      (function(item) {
+        var availW = cellW;
+        var availH = cellH;
+        if (item.col === cols - 1 && item.row === rows - 1) {
+          availH = Math.max(cellH * 0.80, cellH - 28);
+        }
+
+        var maxW = availW * item.scaleFactor;
+        var maxH = availH * item.scaleFactor;
+
+        var w = maxW;
+        var h = w / item.aspect;
+        if (h > maxH) {
+          h = maxH;
+          w = h * item.aspect;
+        }
+
+        var cellLeft = padX + item.col * (cellW + gap);
+        var cellTop = padY + item.row * (cellH + gap);
+
+        var maxJitterX = Math.max(0, (cellW - w) / 2);
+        var maxJitterY = Math.max(0, (availH - h) / 2);
+
+        var cx = cellLeft + cellW / 2 + item.jx * maxJitterX;
+        var cy = cellTop + availH / 2 + item.jy * maxJitterY;
+
+        if (hitsCornerButton(cx, cy, w, h, rfLeft, rfTop, rfRight, rfBottom, 6)) {
+          cy = Math.max(padY + h / 2, rfTop - h / 2 - 6);
+        }
+
+        var div = document.createElement("div");
+        div.className = "shape-item is-interactive";
+        div.style.left = cx.toFixed(1) + "px";
+        div.style.top = cy.toFixed(1) + "px";
+        div.style.width = w.toFixed(1) + "px";
+        div.style.height = h.toFixed(1) + "px";
+        div.innerHTML = buildShapeSvg(item.type, item.color);
+
+        bindTap(div, function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openDetailScreen(item.type, item.color);
+        });
+
+        layer.appendChild(div);
+      })(mainItems[i]);
+    }
+  }
+
+  /*
+   * Picked shape screen layout:
+   * Static, strictly upright (0-deg), greedy non-overlapping packing.
+   * Starts with giant shapes (40%-50% of viewport height/width) down to medium shapes,
+   * targeting ~6-12 giant-to-large shapes that fill the screen with zero overlap.
+   */
+  function generateDetailLayout(shapeType, colorHex) {
+    var detailScreen = document.getElementById("detail-screen");
+    var size = getScreenSize(detailScreen);
+    var viewW = size.w;
+    var viewH = size.h;
+    var aspect = getShapeAspect(shapeType);
+
+    var pad = 12;
+    var gap = 10;
+
+    /* Reserved zone for top-right close button (50px + 10px margin) */
+    var clLeft = viewW - 68;
+    var clTop = 0;
+    var clRight = viewW;
+    var clBottom = 68;
+
+    var tiers = [
+      { minH: 0.40, maxH: 0.50, target: 3, attempts: 260 },
+      { minH: 0.30, maxH: 0.39, target: 4, attempts: 300 },
+      { minH: 0.22, maxH: 0.29, target: 5, attempts: 360 }
+    ];
+
+    var items = [];
+    var maxTotal = 12;
+
+    for (var t = 0; t < tiers.length && items.length < maxTotal; t++) {
+      var tier = tiers[t];
+
+      for (var k = 0; k < tier.target && items.length < maxTotal; k++) {
+        var h = viewH * randRange(tier.minH, tier.maxH);
+        var w = h * aspect;
+
+        var maxAllowedW = viewW * 0.49;
+        if (w > maxAllowedW) {
+          w = maxAllowedW;
+          h = w / aspect;
+        }
+
+        if (w > viewW - pad * 2 || h > viewH - pad * 2) {
+          continue;
+        }
+
+        var placed = false;
+        for (var a = 0; a < tier.attempts; a++) {
+          var cx = randRange(pad + w / 2, viewW - pad - w / 2);
+          var cy = randRange(pad + h / 2, viewH - pad - h / 2);
+
+          if (hitsCornerButton(cx, cy, w, h, clLeft, clTop, clRight, clBottom, 8)) {
+            continue;
+          }
+
+          var overlaps = false;
+          for (var j = 0; j < items.length; j++) {
+            var other = items[j];
+            if (rectsOverlap(cx, cy, w, h, other.cx, other.cy, other.w, other.h, gap)) {
+              overlaps = true;
+              break;
+            }
+          }
+
+          if (!overlaps) {
+            items.push({
+              type: shapeType,
+              color: colorHex,
+              cx: cx,
+              cy: cy,
+              w: w,
+              h: h,
+              nx: cx / viewW,
+              ny: cy / viewH,
+              nw: w / viewW,
+              nh: h / viewH,
+              aspect: aspect
+            });
+            placed = true;
+            break;
+          }
+        }
+
+        if (!placed) {
+          break;
+        }
+      }
+    }
+
+    detailItems = items;
+  }
+
+  function renderDetailScreen() {
+    var detailScreen = document.getElementById("detail-screen");
+    var layer = document.getElementById("detail-layer");
+    if (!layer) return;
+
+    var size = getScreenSize(detailScreen);
+    var viewW = size.w;
+    var viewH = size.h;
+
+    layer.innerHTML = "";
+
+    for (var i = 0; i < detailItems.length; i++) {
+      var item = detailItems[i];
+      var h = item.nh * viewH;
+      var w = h * item.aspect;
+      if (w > item.nw * viewW) {
+        w = item.nw * viewW;
+        h = w / item.aspect;
+      }
+
+      var div = document.createElement("div");
+      div.className = "shape-item is-interactive";
+      div.style.left = (item.nx * 100) + "%";
+      div.style.top = (item.ny * 100) + "%";
+      div.style.width = w.toFixed(1) + "px";
+      div.style.height = h.toFixed(1) + "px";
+      div.innerHTML = buildShapeSvg(item.type, item.color);
+
+      (function(shapeType) {
+        bindTap(div, function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          speakShapeLoop(shapeType);
+          resetInactivityTimer();
+        });
+      })(item.type);
+      (function(shapeType, colorHex) {
+        bindTap(div, function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          speakShapeLoop(shapeType, colorHex);
+        });
+      })(item.type, item.color);
+
+      layer.appendChild(div);
+    }
+  }
+
+  function clearInactivityTimer() {
+    if (inactivityTimer !== null) {
+      clearTimeout(inactivityTimer);
+      inactivityTimer = null;
+    }
+  }
+
+  function openDetailScreen(shapeType, colorHex) {
+    activeShape = { type: shapeType, color: colorHex };
+
+    var mainScreen = document.getElementById("main-screen");
+    var detailScreen = document.getElementById("detail-screen");
+
+    mainScreen.classList.add("is-hidden");
+    detailScreen.classList.remove("is-hidden");
+
+    generateDetailLayout(shapeType, colorHex);
+    renderDetailScreen();
+    clearInactivityTimer();
+    speakShapeLoop(shapeType, colorHex);
+  }
+
+  function closeDetailScreen() {
+    clearInactivityTimer();
+    stopSpeechLoop();
+    activeShape = null;
+
+    var mainScreen = document.getElementById("main-screen");
+    var detailScreen = document.getElementById("detail-screen");
+
+    detailScreen.classList.add("is-hidden");
+    mainScreen.classList.remove("is-hidden");
+
+    /* Restore exact original layout without re-randomizing */
+    renderMainScreen();
+  }
+
+  function handleResize() {
+    if (activeShape !== null) {
+      renderDetailScreen();
+    } else {
+      renderMainScreen();
+    }
+  }
+
+  function init() {
+    var refreshBtn = document.getElementById("refresh-btn");
+    var closeBtn = document.getElementById("close-btn");
+    var detailScreen = document.getElementById("detail-screen");
+
+    bindTap(refreshBtn, function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      generateMainLayout();
+      renderMainScreen();
+    });
+
+    bindTap(closeBtn, function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDetailScreen();
+    });
+
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", function() {
+      handleResize();
+      setTimeout(handleResize, 150);
+    });
+
+    generateMainLayout();
+    renderMainScreen();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
