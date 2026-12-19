@@ -1,0 +1,722 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>A-Z &amp; 1-10 Learning Board</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: #ffffff;
+    font-family: "Arial Rounded MT Bold", "Century Gothic", "Trebuchet MS", "Arial", sans-serif;
+  }
+
+  .stage {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background-color: #ffffff;
+    overflow: hidden;
+  }
+
+  /* Main starting grid screen */
+  .board {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 4px 8px 6px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .row {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 0;
+  }
+
+  .row-numbers {
+    flex: 1.02;
+    padding-top: 2px;
+    padding-right: 68px; /* leave space for bottom-right refresh button */
+    border-top: 2px dashed #e2e8f0;
+    margin-top: 2px;
+    gap: 2px;
+  }
+
+  .tile {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  .tile:active {
+    transform: scale(0.92);
+  }
+
+  .row-numbers .tile {
+    min-width: 0;
+  }
+
+  .tile-char {
+    display: block;
+    font-weight: 900;
+    line-height: 0.9;
+    text-align: center;
+  }
+
+  /* Serif font with top and bottom strokes for letter "I" */
+  .is-serif-i {
+    font-family: Georgia, "Times New Roman", Times, serif;
+    font-weight: 700;
+  }
+
+  /* Yellow text gets a subtle stroke so it stays crisp on white */
+  .tile-char.is-yellow {
+    -webkit-text-stroke: 2px #d4b800;
+    text-shadow: 0 0 2px #b89f00;
+  }
+
+  /* Bottom-right icon-only refresh button */
+  .refresh-btn {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 3px solid #222222;
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    padding: 0;
+    outline: none;
+  }
+
+  .refresh-btn:active {
+    transform: scale(0.92);
+    background-color: #f3f4f6;
+  }
+
+  .refresh-btn svg {
+    width: 32px;
+    height: 32px;
+    display: block;
+  }
+
+  /* Fullscreen popup view */
+  .popup {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    background-color: #ffffff;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  .popup.show {
+    display: flex;
+  }
+
+  .popup-char-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .popup-char {
+    display: block;
+    font-weight: 900;
+    line-height: 0.92;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .popup-char.is-yellow {
+    -webkit-text-stroke: 6px #d4b800;
+    text-shadow: 0 0 6px #b89f00;
+  }
+
+  /* Top-right close button inside popup */
+  .close-btn {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 3px solid #111111;
+    background-color: #d92626;
+    color: #ffffff;
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 52px;
+    text-align: center;
+    cursor: pointer;
+    z-index: 110;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    outline: none;
+  }
+
+  .close-btn:active {
+    transform: scale(0.92);
+    background-color: #991b1b;
+  }
+
+  /* Portrait rotate hint */
+  .rotate-hint {
+    display: none;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 200;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background-color: rgba(17, 17, 17, 0.9);
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    font-size: 16px;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  @media (orientation: portrait) and (max-width: 900px) {
+    .rotate-hint {
+      display: block;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="board" id="board"></div>
+
+  <button type="button" class="refresh-btn" id="refresh-btn" aria-label="Refresh colors">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+      <polyline points="21 3 21 9 15 9"></polyline>
+    </svg>
+  </button>
+</div>
+
+<div class="popup" id="popup">
+  <button type="button" class="close-btn" id="close-btn" aria-label="Close">&times;</button>
+  <div class="popup-char-wrap" id="popup-char-wrap">
+    <span class="popup-char" id="popup-char"></span>
+  </div>
+</div>
+
+<div class="rotate-hint">Please rotate your tablet to landscape mode</div>
+
+<script>
+(function() {
+  /* ===== Data ===== */
+  var LETTER_ROWS = [
+    ["A", "B", "C", "D", "E", "F", "G"],
+    ["H", "I", "J", "K", "L", "M", "N"],
+    ["O", "P", "Q", "R", "S", "T", "U"],
+    ["V", "W", "X", "Y", "Z"]
+  ];
+
+  var NUMBERS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+
+  var NUM_EN = {
+    "1": "One",
+    "2": "Two",
+    "3": "Three",
+    "4": "Four",
+    "5": "Five",
+    "6": "Six",
+    "7": "Seven",
+    "8": "Eight",
+    "9": "Nine",
+    "10": "Ten"
+  };
+
+  /* Cantonese numerals via Unicode escapes so file remains pure ASCII */
+  var NUM_YUE = {
+    "1": "\u4e00",
+    "2": "\u4e8c",
+    "3": "\u4e09",
+    "4": "\u56db",
+    "5": "\u4e94",
+    "6": "\u516d",
+    "7": "\u4e03",
+    "8": "\u516b",
+    "9": "\u4e5d",
+    "10": "\u5341"
+  };
+
+  /* Bright distinct colors (high contrast on white) */
+  var PALETTE = [
+    "#FF0000", /* Red */
+    "#0000FF", /* Blue */
+    "#008000", /* Green */
+    "#FFFF00", /* Yellow */
+    "#FFA500", /* Orange */
+    "#FF69B4", /* Pink */
+    "#8B4513", /* Brown */
+    "#000000", /* Black */
+    "#800080", /* Purple */
+    "#008B8B"  /* Teal */
+  ];
+
+  var SPEECH_RATE = 0.68;
+  var REPEAT_COUNT = 5;
+  var REPEAT_INTERVAL_MS = 1000;
+
+  var speechTimer = null;
+  var speechSessionId = 0;
+  var currentItem = null; /* { kind: "letter"|"number", value: "A", color: "#FF0000" } */
+  var letterColors = {};
+  var numberColors = {};
+
+  /* ===== Prevent double-tap zoom & context menu ===== */
+  var lastTouchEnd = 0;
+  document.addEventListener("touchend", function(e) {
+    var nowTs = new Date().getTime();
+    if (nowTs - lastTouchEnd <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEnd = nowTs;
+  }, { passive: false });
+  document.addEventListener("gesturestart", function(e) { e.preventDefault(); });
+  document.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+  document.addEventListener("selectstart", function(e) { e.preventDefault(); });
+
+  function bindTap(el, handler) {
+    if (!el) return;
+    var handledTouch = false;
+    el.addEventListener("touchstart", function(ev) {
+      handledTouch = true;
+      handler(ev);
+    }, { passive: false });
+    el.addEventListener("click", function(ev) {
+      if (handledTouch) {
+        handledTouch = false;
+        return;
+      }
+      handler(ev);
+    });
+  }
+
+  /* ===== Voice helpers ===== */
+  function getVoicesSafe() {
+    try {
+      if (window.speechSynthesis && window.speechSynthesis.getVoices) {
+        return window.speechSynthesis.getVoices() || [];
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  try {
+    if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = function() {
+        getVoicesSafe();
+      };
+    }
+  } catch (e) {}
+
+  function getFemaleEnglishVoice() {
+    var voices = getVoicesSafe();
+    var preferredNames = [
+      "samantha", "karen", "moira", "tessa", "victoria", "ava", "allison",
+      "susan", "fiona", "serena", "kate", "zira", "hazel", "salli", "joanna",
+      "google us english", "google uk english female", "female"
+    ];
+    var i, j, v, name, lang;
+    for (i = 0; i < preferredNames.length; i++) {
+      for (j = 0; j < voices.length; j++) {
+        v = voices[j];
+        name = (v.name || "").toLowerCase();
+        lang = (v.lang || "").toLowerCase();
+        if (lang.indexOf("en") === 0 && name.indexOf(preferredNames[i]) !== -1) {
+          return v;
+        }
+      }
+    }
+    for (j = 0; j < voices.length; j++) {
+      v = voices[j];
+      lang = (v.lang || "").toLowerCase();
+      if (lang.indexOf("en-us") === 0 || lang.indexOf("en-gb") === 0 || lang.indexOf("en") === 0) {
+        return v;
+      }
+    }
+    return null;
+  }
+
+  function getFemaleCantoneseVoice() {
+    var voices = getVoicesSafe();
+    var preferredNames = ["sin-ji", "sinji", "tracy", "hsin", "female", "google"];
+    var i, j, v, name, lang;
+    for (i = 0; i < preferredNames.length; i++) {
+      for (j = 0; j < voices.length; j++) {
+        v = voices[j];
+        name = (v.name || "").toLowerCase();
+        lang = (v.lang || "").toLowerCase();
+        if ((lang.indexOf("zh-hk") === 0 || lang.indexOf("yue") === 0) && name.indexOf(preferredNames[i]) !== -1) {
+          return v;
+        }
+      }
+    }
+    for (j = 0; j < voices.length; j++) {
+      v = voices[j];
+      lang = (v.lang || "").toLowerCase();
+      if (lang.indexOf("zh-hk") === 0 || lang.indexOf("yue") === 0) {
+        return v;
+      }
+    }
+    for (j = 0; j < voices.length; j++) {
+      v = voices[j];
+      lang = (v.lang || "").toLowerCase();
+      if (lang.indexOf("zh-tw") === 0 || lang.indexOf("zh-hant") === 0) {
+        return v;
+      }
+    }
+    return null;
+  }
+
+  function stopSpeechLoop() {
+    speechSessionId++;
+    if (speechTimer) {
+      clearTimeout(speechTimer);
+      speechTimer = null;
+    }
+    try {
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (e) {}
+  }
+
+  function speakUtterance(text, lang, voice, sessionId, onDone) {
+    if (sessionId !== speechSessionId) return;
+    try {
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+        speechTimer = setTimeout(function() {
+          if (sessionId === speechSessionId) onDone();
+        }, 700);
+        return;
+      }
+      var utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      if (voice) utter.voice = voice;
+      utter.rate = SPEECH_RATE;
+      utter.pitch = 1.0;
+      utter.volume = 1.0;
+
+      var finished = false;
+      function finishOnce() {
+        if (finished) return;
+        finished = true;
+        if (sessionId === speechSessionId) onDone();
+      }
+
+      utter.onend = finishOnce;
+      utter.onerror = finishOnce;
+      window.speechSynthesis.speak(utter);
+
+      /* Safety fallback in case a tablet browser drops onend */
+      speechTimer = setTimeout(finishOnce, 3500);
+    } catch (e) {
+      if (sessionId === speechSessionId) {
+        speechTimer = setTimeout(onDone, 700);
+      }
+    }
+  }
+
+  function startSpeechSequence(item) {
+    stopSpeechLoop();
+    var sessionId = speechSessionId;
+    var enVoice = getFemaleEnglishVoice();
+    var yueVoice = getFemaleCantoneseVoice();
+    var repeatIdx = 0;
+
+    function nextRepeat() {
+      if (sessionId !== speechSessionId) return;
+      if (repeatIdx >= REPEAT_COUNT) {
+        closePopup();
+        return;
+      }
+      repeatIdx++;
+
+      if (item.kind === "letter") {
+        /* Say the alphabet letter slowly in English */
+        speakUtterance(item.value, "en-US", enVoice, sessionId, function() {
+          if (sessionId !== speechSessionId) return;
+          if (repeatIdx >= REPEAT_COUNT) {
+            speechTimer = setTimeout(function() {
+              if (sessionId === speechSessionId) closePopup();
+            }, REPEAT_INTERVAL_MS);
+          } else {
+            speechTimer = setTimeout(nextRepeat, REPEAT_INTERVAL_MS);
+          }
+        });
+      } else {
+        /* Number: English then Cantonese, then 1s interval */
+        var enText = NUM_EN[item.value] || item.value;
+        var yueText = NUM_YUE[item.value] || item.value;
+        speakUtterance(enText, "en-US", enVoice, sessionId, function() {
+          if (sessionId !== speechSessionId) return;
+          speechTimer = setTimeout(function() {
+            if (sessionId !== speechSessionId) return;
+            speakUtterance(yueText, "zh-HK", yueVoice, sessionId, function() {
+              if (sessionId !== speechSessionId) return;
+              if (repeatIdx >= REPEAT_COUNT) {
+                speechTimer = setTimeout(function() {
+                  if (sessionId === speechSessionId) closePopup();
+                }, REPEAT_INTERVAL_MS);
+              } else {
+                speechTimer = setTimeout(nextRepeat, REPEAT_INTERVAL_MS);
+              }
+            });
+          }, 250);
+        });
+      }
+    }
+
+    nextRepeat();
+  }
+
+  /* ===== Color assignment ===== */
+  function shuffleArray(arr) {
+    var copy = arr.slice();
+    var i, j, tmp;
+    for (i = copy.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function randomizeColors() {
+    var lastColor = "";
+    var r, c, ch, pool, pick, i;
+    letterColors = {};
+    for (r = 0; r < LETTER_ROWS.length; r++) {
+      for (c = 0; c < LETTER_ROWS[r].length; c++) {
+        ch = LETTER_ROWS[r][c];
+        pool = [];
+        for (i = 0; i < PALETTE.length; i++) {
+          if (PALETTE[i] !== lastColor) pool.push(PALETTE[i]);
+        }
+        pick = pool[Math.floor(Math.random() * pool.length)];
+        letterColors[ch] = pick;
+        lastColor = pick;
+      }
+    }
+
+    var shuffledNums = shuffleArray(PALETTE);
+    numberColors = {};
+    for (i = 0; i < NUMBERS.length; i++) {
+      numberColors[NUMBERS[i]] = shuffledNums[i % shuffledNums.length];
+    }
+  }
+
+  /* ===== Sizing & Rendering ===== */
+  function getViewportSize() {
+    var vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 768;
+    return { vw: vw, vh: vh };
+  }
+
+  function updateFontSizes() {
+    var size = getViewportSize();
+    var availH = size.vh - 16;
+    var rowH = availH / 5.02;
+    var letterSize = Math.floor(Math.min(size.vw / 6.8, rowH * 0.96));
+    var numSize = Math.floor(Math.min((size.vw - 84) / 9.2, rowH * 0.92));
+    if (letterSize < 32) letterSize = 32;
+    if (numSize < 26) numSize = 26;
+
+    var letterEls = document.querySelectorAll(".js-letter-char");
+    var i;
+    for (i = 0; i < letterEls.length; i++) {
+      letterEls[i].style.fontSize = letterSize + "px";
+    }
+    var numEls = document.querySelectorAll(".js-num-char");
+    for (i = 0; i < numEls.length; i++) {
+      numEls[i].style.fontSize = numSize + "px";
+    }
+
+    if (currentItem) {
+      updatePopupFontSize(currentItem);
+    }
+  }
+
+  function updatePopupFontSize(item) {
+    var size = getViewportSize();
+    var el = document.getElementById("popup-char");
+    if (!el) return;
+    var isDoubleDigit = (item.value.length >= 2);
+    var maxH = size.vh * 0.98;
+    var maxW = isDoubleDigit ? size.vw * 0.88 : size.vw * 0.96;
+    var fontSize = Math.floor(Math.min(maxH, maxW));
+    if (fontSize < 60) fontSize = 60;
+    el.style.fontSize = fontSize + "px";
+  }
+
+  function renderBoard() {
+    var board = document.getElementById("board");
+    var html = "";
+    var r, c, ch, col, cls, i, n;
+
+    for (r = 0; r < LETTER_ROWS.length; r++) {
+      html += '<div class="row">';
+      for (c = 0; c < LETTER_ROWS[r].length; c++) {
+        ch = LETTER_ROWS[r][c];
+        col = letterColors[ch] || "#000000";
+        cls = "tile-char js-letter-char";
+        if (ch === "I") cls += " is-serif-i";
+        if (col === "#FFFF00") cls += " is-yellow";
+        html += '<div class="tile js-tile" data-kind="letter" data-value="' + ch + '" data-color="' + col + '">' +
+                  '<span class="' + cls + '" style="color:' + col + ';">' + ch + '</span>' +
+                '</div>';
+      }
+      html += '</div>';
+    }
+
+    html += '<div class="row row-numbers">';
+    for (i = 0; i < NUMBERS.length; i++) {
+      n = NUMBERS[i];
+      col = numberColors[n] || "#000000";
+      cls = (col === "#FFFF00") ? "tile-char js-num-char is-yellow" : "tile-char js-num-char";
+      html += '<div class="tile js-tile" data-kind="number" data-value="' + n + '" data-color="' + col + '">' +
+                '<span class="' + cls + '" style="color:' + col + ';">' + n + '</span>' +
+              '</div>';
+    }
+    html += '</div>';
+
+    board.innerHTML = html;
+
+    var tiles = board.querySelectorAll(".js-tile");
+    for (i = 0; i < tiles.length; i++) {
+      (function(tileEl) {
+        bindTap(tileEl, function(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openPopup({
+            kind: tileEl.getAttribute("data-kind"),
+            value: tileEl.getAttribute("data-value"),
+            color: tileEl.getAttribute("data-color")
+          });
+        });
+      })(tiles[i]);
+    }
+
+    updateFontSizes();
+  }
+
+  /* ===== Popup control ===== */
+  function openPopup(item) {
+    currentItem = item;
+    var popup = document.getElementById("popup");
+    var charEl = document.getElementById("popup-char");
+    var cls = "popup-char";
+    if (item.value === "I") cls += " is-serif-i";
+    if (item.color === "#FFFF00") cls += " is-yellow";
+    charEl.textContent = item.value;
+    charEl.style.color = item.color;
+    charEl.className = cls;
+    updatePopupFontSize(item);
+    popup.className = "popup show";
+    startSpeechSequence(item);
+  }
+
+  function closePopup() {
+    stopSpeechLoop();
+    currentItem = null;
+    var popup = document.getElementById("popup");
+    popup.className = "popup";
+  }
+
+  /* ===== Event bindings ===== */
+  bindTap(document.getElementById("refresh-btn"), function(ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    randomizeColors();
+    renderBoard();
+  });
+
+  bindTap(document.getElementById("close-btn"), function(ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    closePopup();
+  });
+
+  bindTap(document.getElementById("popup-char-wrap"), function(ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (currentItem) {
+      startSpeechSequence(currentItem);
+    }
+  });
+
+  window.addEventListener("resize", updateFontSizes);
+  window.addEventListener("orientationchange", function() {
+    setTimeout(updateFontSizes, 150);
+    setTimeout(updateFontSizes, 400);
+  });
+
+  /* ===== Init ===== */
+  randomizeColors();
+  renderBoard();
+})();
+</script>
+</body>
+</html>
