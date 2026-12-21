@@ -173,6 +173,22 @@
     display: block;
   }
 
+  /* Invisible home button directly above the refresh button */
+  .home-btn-hidden {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 70px);
+    width: 62px;
+    height: 62px;
+    border: none;
+    background: transparent;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 25;
+    padding: 0;
+    outline: none;
+  }
+
   /* Fullscreen popup view */
   .popup {
     display: none;
@@ -273,6 +289,8 @@
 <div class="stage">
   <div class="board" id="board"></div>
 
+  <button type="button" class="home-btn-hidden" id="home-btn-hidden" aria-label="Home"></button>
+
   <button type="button" class="refresh-btn" id="refresh-btn" aria-label="Refresh colors">
     <svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
@@ -346,12 +364,34 @@
   var SPEECH_RATE = 0.50;
   var REPEAT_COUNT = 5;
   var REPEAT_INTERVAL_MS = 1000;
+  var HOME_IDLE_MS = 60000;
 
   var speechTimer = null;
+  var homeIdleTimer = null;
   var speechSessionId = 0;
   var currentItem = null; /* { kind: "letter"|"number", value: "A", color: "#FF0000" } */
   var letterColors = {};
   var numberColors = {};
+
+  function goToLanding() {
+    if (homeIdleTimer) {
+      clearTimeout(homeIdleTimer);
+      homeIdleTimer = null;
+    }
+    stopSpeechLoop();
+    window.location.href = "landing.html";
+  }
+
+  function resetHomeIdleTimer() {
+    if (homeIdleTimer) {
+      clearTimeout(homeIdleTimer);
+    }
+    homeIdleTimer = setTimeout(goToLanding, HOME_IDLE_MS);
+  }
+
+  document.addEventListener("touchstart", resetHomeIdleTimer, { passive: true });
+  document.addEventListener("mousedown", resetHomeIdleTimer, { passive: true });
+  document.addEventListener("click", resetHomeIdleTimer, { passive: true });
 
   /* ===== Prevent double-tap zoom & context menu ===== */
   var lastTouchEnd = 0;
@@ -721,6 +761,12 @@
   }
 
   /* ===== Event bindings ===== */
+  bindTap(document.getElementById("home-btn-hidden"), function(ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    goToLanding();
+  });
+
   bindTap(document.getElementById("refresh-btn"), function(ev) {
     ev.preventDefault();
     ev.stopPropagation();
@@ -751,6 +797,7 @@
   /* ===== Init ===== */
   randomizeColors();
   renderBoard();
+  resetHomeIdleTimer();
 })();
 </script>
 </body>
