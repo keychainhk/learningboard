@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Opening...</title>
+  <!-- Fallback meta refresh after 3 seconds -->
+  <meta http-equiv="refresh" content="3;url=https://youtube.com/shorts/IVHFCo0WO5A?si=CJjs7AfFghDN_ZbR" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1a110a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .container {
+      position: relative;
+      width: 100vw;
+      height: 100dvh; /* Dynamic viewport height for mobile browsers */
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Full-screen background artwork with gentle zoom */
+    .bg-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      animation: gentleZoom 3.5s ease-out forwards;
+      z-index: 1;
+    }
+
+    /* Soft dark gradient at the bottom for text readability */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 50%,
+        rgba(0, 0, 0, 0.45) 78%,
+        rgba(0, 0, 0, 0.8) 100%
+      );
+      z-index: 2;
+    }
+
+    /* Bottom loading card */
+    .status-box {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      padding: 24px 24px calc(28px + env(safe-area-inset-bottom));
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .status-text {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      margin-bottom: 12px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 260px;
+      height: 6px;
+      margin: 0 auto 16px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      overflow: hidden;
+      backdrop-filter: blur(4px);
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ffd166, #ff5d8f);
+      border-radius: 999px;
+      animation: fillBar 3s linear forwards;
+    }
+
+    .open-btn {
+      display: inline-block;
+      padding: 10px 22px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1f1f1f;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .open-btn:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes gentleZoom {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.06); }
+    }
+
+    @keyframes fillBar {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Make sure your uploaded image is named opening.jpg in the same folder -->
+    <img src="opening.jpg" alt="Opening artwork" class="bg-image" />
+    <div class="overlay"></div>
+
+    <div class="status-box">
+      <p class="status-text" id="status">Opening video in <span id="countdown">3</span>...</p>
+      <div class="progress-track">
+        <div class="progress-bar"></div>
+      </div>
+      <a class="open-btn" href="https://youtube.com/shorts/IVHFCo0WO5A?si=CJjs7AfFghDN_ZbR">
+        Tap here if not redirected
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const targetUrl = "https://youtube.com/shorts/IVHFCo0WO5A?si=CJjs7AfFghDN_ZbR";
+    let secondsLeft = 3;
+    const countdownEl = document.getElementById("countdown");
+    const statusEl = document.getElementById("status");
+
+    const timer = setInterval(() => {
+      secondsLeft -= 1;
+      if (secondsLeft > 0) {
+        countdownEl.textContent = secondsLeft;
+      } else {
+        clearInterval(timer);
+        statusEl.textContent = "Redirecting now...";
+        window.location.replace(targetUrl);
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
