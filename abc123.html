@@ -46,10 +46,30 @@
     position: relative;
     width: 100%;
     height: 100%;
-    padding: 4px 8px 6px 8px;
+    padding: 6px 14px 8px 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+  }
+
+  .row {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 4px;
+    min-height: 0;
+  }
+
+  .row-numbers {
+    flex: 1.05;
+    padding-top: 4px;
+    padding-right: 78px; /* leave space for bottom-right refresh button */
+    border-top: 2px dashed #e2e8f0;
+    margin-top: 4px;
+    gap: 4px;
   }
 
   .row {
@@ -95,7 +115,12 @@
   /* Add extra spacing before "10" so it is clearly separated from "9" */
   .tile-num-10 {
     flex: 1.35;
-    margin-left: 16px;
+    margin-left: 36px;
+  }
+
+  /* Bring "1" and "0" closer together */
+  .is-tight-10 {
+    letter-spacing: -0.10em;
   }
 
   .tile-char {
@@ -582,10 +607,12 @@
 
   function updateFontSizes() {
     var size = getViewportSize();
-    var availH = size.vh - 16;
-    var rowH = availH / 5.02;
-    var letterSize = Math.floor(Math.min(size.vw / 6.8, rowH * 0.96));
-    var numSize = Math.floor(Math.min((size.vw - 84) / 9.2, rowH * 0.92));
+    var isLandscape = size.vw >= size.vh;
+    var availH = size.vh - 22;
+    var availW = size.vw - 28;
+    var rowH = availH / 5.05;
+    var letterSize = Math.floor(Math.min(availW / (isLandscape ? 7.1 : 6.8), rowH * 0.94));
+    var numSize = Math.floor(Math.min((availW - 86) / (isLandscape ? 10.6 : 9.2), rowH * 0.90));
     if (letterSize < 32) letterSize = 32;
     if (numSize < 26) numSize = 26;
 
@@ -641,6 +668,7 @@
       n = NUMBERS[i];
       col = numberColors[n] || "#000000";
       cls = (col === "#FFFF00") ? "tile-char js-num-char is-yellow" : "tile-char js-num-char";
+      if (n === "10") cls += " is-tight-10";
       var tileCls = (n === "10") ? "tile js-tile tile-num-10" : "tile js-tile";
       html += '<div class="' + tileCls + '" data-kind="number" data-value="' + n + '" data-color="' + col + '">' +
                 '<span class="' + cls + '" style="color:' + col + ';">' + n + '</span>' +
@@ -675,6 +703,7 @@
     var charEl = document.getElementById("popup-char");
     var cls = "popup-char";
     if (item.value === "I") cls += " is-serif-i";
+    if (item.value === "10") cls += " is-tight-10";
     if (item.color === "#FFFF00") cls += " is-yellow";
     charEl.textContent = item.value;
     charEl.style.color = item.color;
