@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -91,6 +90,12 @@
 
   .row-numbers .tile {
     min-width: 0;
+  }
+
+  /* Add extra spacing before "10" so it is clearly separated from "9" */
+  .tile-num-10 {
+    flex: 1.35;
+    margin-left: 16px;
   }
 
   .tile-char {
@@ -313,7 +318,7 @@
     "#008B8B"  /* Teal */
   ];
 
-  var SPEECH_RATE = 0.68;
+  var SPEECH_RATE = 0.50;
   var REPEAT_COUNT = 5;
   var REPEAT_INTERVAL_MS = 1000;
 
@@ -636,7 +641,8 @@
       n = NUMBERS[i];
       col = numberColors[n] || "#000000";
       cls = (col === "#FFFF00") ? "tile-char js-num-char is-yellow" : "tile-char js-num-char";
-      html += '<div class="tile js-tile" data-kind="number" data-value="' + n + '" data-color="' + col + '">' +
+      var tileCls = (n === "10") ? "tile js-tile tile-num-10" : "tile js-tile";
+      html += '<div class="' + tileCls + '" data-kind="number" data-value="' + n + '" data-color="' + col + '">' +
                 '<span class="' + cls + '" style="color:' + col + ';">' + n + '</span>' +
               '</div>';
     }
