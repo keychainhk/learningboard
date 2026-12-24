@@ -1,0 +1,26 @@
+{
+  "name": "Shapes and Colours",
+  "short_name": "Shapes and Colours",
+  "start_url": "shapecolor.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "shapes-152.png",
+      "sizes": "152x152",
+      "type": "image/png"
+    },
+    {
+      "src": "shapes-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "shapes-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
