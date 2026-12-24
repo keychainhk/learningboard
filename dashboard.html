@@ -4,8 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Learning Board</title>
+<meta name="application-name" content="Dashboard">
+<meta name="theme-color" content="#c7def0">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Dashboard</title>
 <style>
   * {
     box-sizing: border-box;
@@ -26,9 +34,10 @@
   html, body {
     width: 100%;
     height: 100%;
+    height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    background-color: #111111;
+    background-color: #c7def0;
     color: #111111;
     font-family: "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang HK", sans-serif;
   }
@@ -37,12 +46,12 @@
     position: fixed;
     top: 0;
     left: 0;
+    right: 0;
+    bottom: 0;
     width: 100%;
     height: 100%;
-    height: 100dvh;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     overflow: hidden;
-    background-color: #111111;
+    background-color: #c7def0;
   }
 
   .board {
@@ -51,12 +60,13 @@
     left: 50%;
     width: 1280px;
     height: 800px;
-    background-color: #111111;
+    background-color: #c7def0;
     -webkit-transform-origin: center center;
     transform-origin: center center;
     -webkit-transform: translate(-50%, -50%) scale(1);
     transform: translate(-50%, -50%) scale(1);
     will-change: transform;
+    overflow: hidden;
   }
 
   /* 專注／變暗效果：深色遮罩變暗 */
@@ -112,23 +122,30 @@
     border-color: #111111;
   }
 
+  /* 百分比全螢幕分區：在任何平板比例 (4:3, 3:2, 16:10, 16:9) 均完全填滿無黑邊 */
   .box-calendar {
     top: 0;
     left: 0;
-    width: 600px;
-    height: 450px;
+    width: 46.875%;
+    height: 56.25%;
     background-color: #c7def0;
     padding: 6px 14px;
+    overflow: hidden;
   }
 
   .box-clock {
-    top: 450px;
+    top: 56.25%;
     left: 0;
-    width: 600px;
-    height: 129px;
+    width: 46.875%;
+    height: 16.125%;
     background-color: #ffffff;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
     text-align: center;
-    line-height: 124px;
     font-size: 100px;
     font-weight: 900;
     font-family: "Arial", sans-serif;
@@ -138,18 +155,19 @@
 
   /* 左下：聖經金句 */
   .box-verse {
-    top: 579px;
+    top: 72.375%;
     left: 0;
-    width: 600px;
-    height: 221px;
+    width: 46.875%;
+    height: 27.625%;
     background-color: #e6dcac;
     padding: 10px 14px;
+    overflow: hidden;
   }
 
   .verse-card {
     display: table;
     width: 100%;
-    height: 201px;
+    height: 100%;
     background-color: #ffffff;
     border: 2px solid #111111;
     border-radius: 10px;
@@ -178,20 +196,22 @@
 
   .box-words {
     top: 0;
-    left: 600px;
-    width: 680px;
-    height: 410px;
+    left: 46.875%;
+    width: 53.125%;
+    height: 51.25%;
     background-color: #a4deb4;
     padding: 7px 10px;
+    overflow: hidden;
   }
 
   .box-math {
-    top: 410px;
-    left: 600px;
-    width: 680px;
-    height: 390px;
+    top: 51.25%;
+    left: 46.875%;
+    width: 53.125%;
+    height: 48.75%;
     background-color: #ebc3bc;
     padding: 7px 10px;
+    overflow: hidden;
   }
 
   .section-title {
@@ -389,14 +409,14 @@
     width: 14px;
   }
 
-  /* 通用 Popup 視窗 */
+  /* 通用 Popup 視窗：100% 覆蓋整個視窗 */
   .word-popup-overlay {
     display: none;
     position: absolute;
     top: 0;
     left: 0;
-    width: 1280px;
-    height: 800px;
+    width: 100%;
+    height: 100%;
     background-color: rgba(0, 0, 0, 0.82);
     z-index: 9999;
     cursor: pointer;
@@ -417,7 +437,9 @@
     position: relative;
     display: inline-block;
     width: 1220px;
+    max-width: 96%;
     height: 730px;
+    max-height: 94%;
     background-color: #ffffff;
     border: 8px solid #FF0000;
     border-radius: 28px;
@@ -1101,8 +1123,8 @@
   /* 左下角隱形返回主頁按鈕 */
   .home-btn-hidden {
     position: fixed;
-    left: max(0px, env(safe-area-inset-left));
-    bottom: max(0px, env(safe-area-inset-bottom));
+    left: 0;
+    bottom: 0;
     width: 72px;
     height: 72px;
     border: none;
@@ -1114,7 +1136,7 @@
     padding: 0;
   }
 
-  /* 密碼輸入彈窗 */
+  /* 密碼輸入彈窗（iOS 12 相容：不使用 flexbox gap） */
   .pwd-overlay {
     display: none;
     position: fixed;
@@ -1124,11 +1146,14 @@
     bottom: 0;
     background-color: rgba(0, 0, 0, 0.72);
     z-index: 10001;
+    -webkit-align-items: center;
     align-items: center;
+    -webkit-justify-content: center;
     justify-content: center;
     padding: 16px;
   }
   .pwd-overlay.show {
+    display: -webkit-flex;
     display: flex;
   }
   .pwd-box {
@@ -1171,11 +1196,13 @@
   }
   .pwd-actions {
     margin-top: 14px;
+    display: -webkit-flex;
     display: flex;
-    gap: 12px;
+    -webkit-justify-content: center;
     justify-content: center;
   }
   .pwd-btn {
+    -webkit-flex: 1;
     flex: 1;
     height: 54px;
     font-size: 22px;
@@ -1188,12 +1215,14 @@
   .pwd-btn-cancel {
     background-color: #e2e8f0;
     color: #111111;
+    margin-right: 12px;
   }
   .pwd-btn-ok {
     background-color: #0b5394;
     color: #ffffff;
   }
   .pwd-btn:active {
+    -webkit-transform: scale(0.96);
     transform: scale(0.96);
   }
 </style>
@@ -1287,10 +1316,6 @@
   function getViewportSize() {
     var vw = window.innerWidth || document.documentElement.clientWidth || BASE_W;
     var vh = window.innerHeight || document.documentElement.clientHeight || BASE_H;
-    if (window.visualViewport) {
-      if (window.visualViewport.width) vw = Math.min(vw, window.visualViewport.width);
-      if (window.visualViewport.height) vh = Math.min(vh, window.visualViewport.height);
-    }
     var stage = document.getElementById("board-stage");
     if (stage && stage.clientWidth && stage.clientHeight) {
       vw = stage.clientWidth;
@@ -1299,12 +1324,17 @@
     return { vw: vw, vh: vh };
   }
 
+  /* 等比例縮放文字與內容，同時動態延伸畫布寬高以填滿 100% 螢幕（零黑邊、不變形） */
   function scaleBoard() {
     var board = document.getElementById("board");
     if (!board) return;
     var size = getViewportSize();
     var scale = Math.min(size.vw / BASE_W, size.vh / BASE_H);
     if (!isFinite(scale) || scale <= 0) scale = 1;
+    var logicalW = size.vw / scale;
+    var logicalH = size.vh / scale;
+    board.style.width = logicalW.toFixed(2) + "px";
+    board.style.height = logicalH.toFixed(2) + "px";
     var transformVal = "translate(-50%, -50%) scale(" + scale + ")";
     board.style.webkitTransform = transformVal;
     board.style.transform = transformVal;
