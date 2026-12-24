@@ -4,8 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shapes and Colours">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Shapes &amp; Colors Learning Board</title>
+<meta name="application-name" content="Shapes and Colours">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="shapecolor-manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="shapes-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="shapes-152.png">
+<link rel="icon" type="image/png" sizes="192x192" href="shapes-192.png">
+<title>Shapes and Colours</title>
 <style>
   * {
     box-sizing: border-box;
@@ -20,8 +28,8 @@
 
   html, body {
     width: 100%;
-    width: 100vw;
     height: 100%;
+    height: 100vh;
     height: 100dvh;
     overflow: hidden;
     background-color: #FFFFFF;
@@ -34,10 +42,8 @@
     left: 0;
     right: 0;
     bottom: 0;
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    width: 100%;
+    height: 100%;
     background-color: #FFFFFF;
     overflow: hidden;
   }
@@ -56,19 +62,25 @@
 
   .shape-item {
     position: absolute;
+    display: -webkit-flex;
     display: flex;
+    -webkit-align-items: center;
     align-items: center;
+    -webkit-justify-content: center;
     justify-content: center;
+    -webkit-transform: translate(-50%, -50%);
     transform: translate(-50%, -50%);
     will-change: transform;
   }
 
   .shape-item.is-interactive {
     cursor: pointer;
+    -webkit-transition: -webkit-transform 0.12s ease;
     transition: transform 0.12s ease;
   }
 
   .shape-item.is-interactive:active {
+    -webkit-transform: translate(-50%, -50%) scale(0.95);
     transform: translate(-50%, -50%) scale(0.95);
   }
 
@@ -90,18 +102,23 @@
     border-radius: 50%;
     border: 3px solid #222222;
     background-color: rgba(255, 255, 255, 0.94);
+    display: -webkit-flex;
     display: flex;
+    -webkit-align-items: center;
     align-items: center;
+    -webkit-justify-content: center;
     justify-content: center;
     cursor: pointer;
     z-index: 50;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
     outline: none;
     padding: 0;
+    -webkit-transition: -webkit-transform 0.12s ease, background-color 0.12s ease;
     transition: transform 0.12s ease, background-color 0.12s ease;
   }
 
   .refresh-btn:active {
+    -webkit-transform: scale(0.92);
     transform: scale(0.92);
     background-color: #EFEFEF;
   }
@@ -139,18 +156,23 @@
     border-radius: 50%;
     border: 3px solid #222222;
     background-color: rgba(255, 255, 255, 0.94);
+    display: -webkit-flex;
     display: flex;
+    -webkit-align-items: center;
     align-items: center;
+    -webkit-justify-content: center;
     justify-content: center;
     cursor: pointer;
     z-index: 60;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
     outline: none;
     padding: 0;
+    -webkit-transition: -webkit-transform 0.12s ease, background-color 0.12s ease;
     transition: transform 0.12s ease, background-color 0.12s ease;
   }
 
   .close-btn:active {
+    -webkit-transform: scale(0.92);
     transform: scale(0.92);
     background-color: #FFE5E5;
   }
@@ -241,6 +263,28 @@
     { name: "black",  hex: "#000000" }
   ];
 
+  var COLOR_NAMES_EN = {
+    "#FF0000": "Red",
+    "#0000FF": "Blue",
+    "#008000": "Green",
+    "#FFFF00": "Yellow",
+    "#FFA500": "Orange",
+    "#FF69B4": "Pink",
+    "#8B4513": "Brown",
+    "#000000": "Black"
+  };
+
+  var COLOR_NAMES_YUE = {
+    "#FF0000": "\u7d05\u8272",
+    "#0000FF": "\u85cd\u8272",
+    "#008000": "\u7da0\u8272",
+    "#FFFF00": "\u9ec3\u8272",
+    "#FFA500": "\u6a59\u8272",
+    "#FF69B4": "\u7c89\u7d05\u8272",
+    "#8B4513": "\u68d5\u8272",
+    "#000000": "\u9ed1\u8272"
+  };
+
   var INACTIVITY_MS = 10000;
   var HOME_IDLE_MS = 60000;
   var REPEAT_COUNT = 3;
@@ -288,14 +332,14 @@
   };
 
   var SHAPE_NAMES_YUE = {
-    square: "正方形",
-    rectangle: "長方形",
-    circle: "圓形",
-    star: "星形",
-    heart: "心形",
-    oval: "橢圓形",
-    cross: "十字形",
-    triangle: "三角形"
+    square: "\u6b63\u65b9\u5f62",
+    rectangle: "\u9577\u65b9\u5f62",
+    circle: "\u5713\u5f62",
+    star: "\u661f\u5f62",
+    heart: "\u5fc3\u5f62",
+    oval: "\u6a62\u5713\u5f62",
+    cross: "\u5341\u5b57\u5f62",
+    triangle: "\u4e09\u89d2\u5f62"
   };
 
   /* Find the best available female English voice on the device */
@@ -959,14 +1003,6 @@
       div.style.height = h.toFixed(1) + "px";
       div.innerHTML = buildShapeSvg(item.type, item.color);
 
-      (function(shapeType) {
-        bindTap(div, function(e) {
-          e.preventDefault();
-          e.stopPropagation();
-          speakShapeLoop(shapeType);
-          resetInactivityTimer();
-        });
-      })(item.type);
       (function(shapeType, colorHex) {
         bindTap(div, function(e) {
           e.preventDefault();
@@ -1028,7 +1064,6 @@
     var homeBtn = document.getElementById("home-btn-hidden");
     var refreshBtn = document.getElementById("refresh-btn");
     var closeBtn = document.getElementById("close-btn");
-    var detailScreen = document.getElementById("detail-screen");
 
     bindTap(homeBtn, function(e) {
       e.preventDefault();
