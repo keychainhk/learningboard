@@ -4,7 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Learning Hub">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f1f5f9">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Learning Hub</title>
 <style>
   * {
@@ -383,9 +390,16 @@
   /* Stop timer when user clicks any card */
   var links = document.querySelectorAll(".js-app-link");
   for (var i = 0; i < links.length; i++) {
-    links[i].addEventListener("click", function() {
+    links[i].addEventListener("click", function(e) {
+      var href = this.getAttribute("href");
       redirected = true;
       if (timer) clearInterval(timer);
+
+      /* Keep navigation inside fullscreen standalone mode on iOS 12 */
+      if (window.navigator.standalone && href) {
+        e.preventDefault();
+        window.location.href = href;
+      }
     });
   }
 
