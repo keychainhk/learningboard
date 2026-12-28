@@ -1120,6 +1120,22 @@
     }
   }
 
+  /* 左上角隱形強制刷新按鈕 */
+  .refresh-btn-hidden {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 72px;
+    height: 72px;
+    border: none;
+    background: transparent;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 9500;
+    outline: none;
+    padding: 0;
+  }
+
   /* 左下角隱形返回主頁按鈕 */
   .home-btn-hidden {
     position: fixed;
@@ -1162,40 +1178,76 @@
     background-color: #ffffff;
     border: 5px solid #0b5394;
     border-radius: 22px;
-    padding: 24px 20px;
+    padding: 20px 18px;
     text-align: center;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
   .pwd-title {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 900;
     color: #111111;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
-  .pwd-input {
+  .pwd-display {
     width: 100%;
-    height: 60px;
+    height: 56px;
+    line-height: 50px;
     font-size: 32px;
     font-weight: 900;
-    letter-spacing: 6px;
+    letter-spacing: 10px;
     text-align: center;
     border: 3px solid #111111;
     border-radius: 12px;
-    outline: none;
     background-color: #f8fafc;
+    color: #0b5394;
+    font-family: "Arial", sans-serif;
+  }
+  .pwd-keypad {
+    margin-top: 12px;
+    overflow: hidden;
+  }
+  .pwd-key {
+    float: left;
+    width: 31.333%;
+    margin: 1%;
+    height: 58px;
+    line-height: 52px;
+    font-size: 28px;
+    font-weight: 900;
+    font-family: "Arial", sans-serif;
     color: #111111;
-    -webkit-user-select: text;
-    user-select: text;
+    background-color: #f1f5f9;
+    border: 2px solid #111111;
+    border-radius: 12px;
+    box-shadow: 0 3px 0 #333333;
+    cursor: pointer;
+    outline: none;
+  }
+  .pwd-key:active {
+    background-color: #ffe066;
+    -webkit-transform: translateY(2px);
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #333333;
+  }
+  .pwd-key.is-clear {
+    background-color: #fee2e2;
+    color: #991b1b;
+    font-size: 22px;
+  }
+  .pwd-key.is-back {
+    background-color: #ffedd5;
+    color: #9a3412;
+    font-size: 24px;
   }
   .pwd-error {
-    min-height: 26px;
+    min-height: 24px;
     margin-top: 8px;
     font-size: 18px;
     font-weight: bold;
     color: #d92626;
   }
   .pwd-actions {
-    margin-top: 14px;
+    margin-top: 10px;
     display: -webkit-flex;
     display: flex;
     -webkit-justify-content: center;
@@ -1204,7 +1256,7 @@
   .pwd-btn {
     -webkit-flex: 1;
     flex: 1;
-    height: 54px;
+    height: 52px;
     font-size: 22px;
     font-weight: 900;
     border: 3px solid #111111;
@@ -1291,11 +1343,26 @@
   </div>
 </div>
 
+<button type="button" class="refresh-btn-hidden" id="refresh-btn-hidden" aria-label="Force Refresh"></button>
 <button type="button" class="home-btn-hidden" id="home-btn-hidden" aria-label="Home"></button>
 <div class="pwd-overlay" id="pwd-overlay">
   <div class="pwd-box">
     <div class="pwd-title">Enter Password</div>
-    <input type="password" inputmode="numeric" maxlength="6" class="pwd-input" id="pwd-input" autocomplete="off" placeholder="••••••">
+    <div class="pwd-display" id="pwd-display">••••••</div>
+    <div class="pwd-keypad" id="pwd-keypad">
+      <button type="button" class="pwd-key" data-key="1">1</button>
+      <button type="button" class="pwd-key" data-key="2">2</button>
+      <button type="button" class="pwd-key" data-key="3">3</button>
+      <button type="button" class="pwd-key" data-key="4">4</button>
+      <button type="button" class="pwd-key" data-key="5">5</button>
+      <button type="button" class="pwd-key" data-key="6">6</button>
+      <button type="button" class="pwd-key" data-key="7">7</button>
+      <button type="button" class="pwd-key" data-key="8">8</button>
+      <button type="button" class="pwd-key" data-key="9">9</button>
+      <button type="button" class="pwd-key is-clear" data-key="CLEAR">CLR</button>
+      <button type="button" class="pwd-key" data-key="0">0</button>
+      <button type="button" class="pwd-key is-back" data-key="BACK">&#9003;</button>
+    </div>
     <div class="pwd-error" id="pwd-error"></div>
     <div class="pwd-actions">
       <button type="button" class="pwd-btn pwd-btn-cancel" id="pwd-cancel">Cancel</button>
@@ -2509,42 +2576,101 @@
     if (rawItems.length > 0) renderMath(rawItems);
   });
 
-  /* ===== 左下角隱形返回主頁按鈕與密碼驗證 ===== */
+  /* ===== 左上角隱形強制刷新按鈕 ===== */
+  var refreshBtnHidden = document.getElementById("refresh-btn-hidden");
+  function forceRefreshPage() {
+    var url = window.location.href.split("#")[0];
+    var sep = url.indexOf("?") === -1 ? "?" : "&";
+    var target = url + sep + "_refresh=" + new Date().getTime();
+    if (window.caches && typeof window.caches.keys === "function") {
+      window.caches.keys().then(function(keys) {
+        return Promise.all(keys.map(function(k) { return window.caches.delete(k); }));
+      }).then(function() {
+        window.location.replace(target);
+      }).catch(function() {
+        window.location.replace(target);
+      });
+    } else {
+      window.location.replace(target);
+    }
+  }
+  bindTap(refreshBtnHidden, function(ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    forceRefreshPage();
+  });
+
+  /* ===== 左下角隱形返回主頁按鈕與螢幕數字鍵盤驗證 ===== */
   var HOME_PASSWORD = "000000";
   var homeBtnHidden = document.getElementById("home-btn-hidden");
   var pwdOverlay = document.getElementById("pwd-overlay");
-  var pwdInput = document.getElementById("pwd-input");
+  var pwdDisplay = document.getElementById("pwd-display");
+  var pwdKeypad = document.getElementById("pwd-keypad");
   var pwdError = document.getElementById("pwd-error");
   var pwdCancel = document.getElementById("pwd-cancel");
   var pwdOk = document.getElementById("pwd-ok");
+  var pwdBuffer = "";
+
+  function renderPwdDisplay() {
+    if (!pwdDisplay) return;
+    if (!pwdBuffer) {
+      pwdDisplay.textContent = "••••••";
+      return;
+    }
+    var dots = "";
+    for (var i = 0; i < pwdBuffer.length; i++) dots += "•";
+    pwdDisplay.textContent = dots;
+  }
 
   function openPwdModal() {
     if (!pwdOverlay) return;
-    if (pwdInput) pwdInput.value = "";
+    pwdBuffer = "";
+    renderPwdDisplay();
     if (pwdError) pwdError.textContent = "";
     pwdOverlay.classList.add("show");
-    setTimeout(function() {
-      if (pwdInput) pwdInput.focus();
-    }, 100);
   }
 
   function closePwdModal() {
     if (!pwdOverlay) return;
+    pwdBuffer = "";
+    renderPwdDisplay();
     pwdOverlay.classList.remove("show");
-    if (pwdInput) pwdInput.blur();
   }
 
   function submitPwd() {
-    var val = pwdInput ? trimStr(pwdInput.value) : "";
-    if (val === HOME_PASSWORD) {
+    if (pwdBuffer === HOME_PASSWORD) {
       closePwdModal();
       window.location.href = "landing.html";
     } else {
       if (pwdError) pwdError.textContent = "Incorrect password";
-      if (pwdInput) {
-        pwdInput.value = "";
-        pwdInput.focus();
-      }
+      pwdBuffer = "";
+      renderPwdDisplay();
+    }
+  }
+
+  if (pwdKeypad) {
+    var pwdKeys = pwdKeypad.querySelectorAll(".pwd-key");
+    for (var pk = 0; pk < pwdKeys.length; pk++) {
+      (function(keyEl) {
+        bindTap(keyEl, function(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var k = keyEl.getAttribute("data-key");
+          if (pwdError) pwdError.textContent = "";
+          if (k === "CLEAR") {
+            pwdBuffer = "";
+            renderPwdDisplay();
+          } else if (k === "BACK") {
+            if (pwdBuffer.length > 0) {
+              pwdBuffer = pwdBuffer.slice(0, -1);
+              renderPwdDisplay();
+            }
+          } else if (pwdBuffer.length < 6) {
+            pwdBuffer += k;
+            renderPwdDisplay();
+          }
+        });
+      })(pwdKeys[pk]);
     }
   }
 
@@ -2565,15 +2691,6 @@
     ev.stopPropagation();
     submitPwd();
   });
-
-  if (pwdInput) {
-    pwdInput.addEventListener("keydown", function(ev) {
-      if (ev.key === "Enter" || ev.keyCode === 13) {
-        ev.preventDefault();
-        submitPwd();
-      }
-    });
-  }
 })();
 </script>
 </body>
