@@ -513,10 +513,10 @@
     var yueShape = SHAPE_NAMES_YUE[shapeType] || enShape;
 
     var sequence = [
-      { audio: colorKey ? "audio/color_" + colorKey + "_en.mp3" : "",  text: enColor,  lang: "en-US", getVoice: getFemaleEnglishVoice,   gapAfter: 250 },
-      { audio: "audio/shape_" + shapeType + "_en.mp3",                  text: enShape,  lang: "en-US", getVoice: getFemaleEnglishVoice,   gapAfter: 400 },
-      { audio: colorKey ? "audio/color_" + colorKey + "_yue.mp3" : "", text: yueColor, lang: "zh-HK", getVoice: getFemaleCantoneseVoice, gapAfter: 250 },
-      { audio: "audio/shape_" + shapeType + "_yue.mp3",                 text: yueShape, lang: "zh-HK", getVoice: getFemaleCantoneseVoice, gapAfter: 1000 }
+      { audio: colorKey ? "audio/color_" + colorKey + "_en.mp3" : "",  text: enColor,  lang: "en-US", getVoice: getFemaleEnglishVoice,   gapAfter: 0 },
+      { audio: "audio/shape_" + shapeType + "_en.mp3",                  text: enShape,  lang: "en-US", getVoice: getFemaleEnglishVoice,   gapAfter: 100 },
+      { audio: colorKey ? "audio/color_" + colorKey + "_yue.mp3" : "", text: yueColor, lang: "zh-HK", getVoice: getFemaleCantoneseVoice, gapAfter: 0 },
+      { audio: "audio/shape_" + shapeType + "_yue.mp3",                 text: yueShape, lang: "zh-HK", getVoice: getFemaleCantoneseVoice, gapAfter: 250 }
     ];
 
     var repeatDone = 0;
