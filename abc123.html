@@ -374,7 +374,7 @@
 
   var SPEECH_RATE = 0.50;
   var REPEAT_COUNT = 5;
-  var REPEAT_INTERVAL_MS = 1000;
+  var REPEAT_INTERVAL_MS = 250;
   var HOME_IDLE_MS = 60000;
 
   var speechTimer = null;
@@ -723,7 +723,7 @@
                 speechTimer = setTimeout(nextRepeat, REPEAT_INTERVAL_MS);
               }
             });
-          }, 250);
+          }, 100);
         });
       }
     }
