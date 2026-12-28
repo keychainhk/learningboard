@@ -263,6 +263,17 @@
     { name: "black",  hex: "#000000" }
   ];
 
+  var COLOR_HEX_TO_KEY = {
+    "#FF0000": "red",
+    "#0000FF": "blue",
+    "#008000": "green",
+    "#FFFF00": "yellow",
+    "#FFA500": "orange",
+    "#FF69B4": "pink",
+    "#8B4513": "brown",
+    "#000000": "black"
+  };
+
   var COLOR_NAMES_EN = {
     "#FF0000": "Red",
     "#0000FF": "Blue",
@@ -295,7 +306,11 @@
   var homeIdleTimer = null;
   var speechRepeatTimer = null;
   var speechFallbackTimer = null;
+  var speechSpeakDelayTimer = null;
   var speechSessionId = 0;
+  var activeUtter = null; /* Keep reference so iOS 12 Safari does not GC utterance */
+  var sharedAudio = new Audio(); /* Reused single Audio instance for reliable iOS 12 playback */
+  sharedAudio.preload = "auto";
   var cachedFemaleVoice = null;
   var cachedCantoneseVoice = null;
   var lastTouchEnd = 0;
@@ -454,9 +469,13 @@
     }
   }
 
-  /* Stop any ongoing speech and clear repeat timers immediately */
+  /* Stop any ongoing speech/audio and clear repeat timers immediately */
   function stopSpeechLoop() {
     speechSessionId++;
+    if (speechSpeakDelayTimer !== null) {
+      clearTimeout(speechSpeakDelayTimer);
+      speechSpeakDelayTimer = null;
+    }
     if (speechRepeatTimer !== null) {
       clearTimeout(speechRepeatTimer);
       speechRepeatTimer = null;
@@ -466,6 +485,13 @@
       speechFallbackTimer = null;
     }
     try {
+      sharedAudio.onended = null;
+      sharedAudio.onerror = null;
+      sharedAudio.pause();
+      sharedAudio.currentTime = 0;
+    } catch (e) {}
+    activeUtter = null;
+    try {
       if (window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
         window.speechSynthesis.cancel();
       }
@@ -474,11 +500,12 @@
     }
   }
 
-  /* Continuously alternate English then Cantonese in a slower female voice with a 1-second gap after each pair */
+  /* Continuously alternate English then Cantonese using single-word MP3s from audio/ (falls back to Web Speech) */
   function speakShapeLoop(shapeType, colorHex) {
     stopSpeechLoop();
     var currentSession = speechSessionId;
     var hexKey = (colorHex || "").toUpperCase();
+    var colorKey = COLOR_HEX_TO_KEY[hexKey] || "";
 
     var enColor = COLOR_NAMES_EN[hexKey] || "";
     var enShape = SHAPE_NAMES[shapeType] || shapeType;
@@ -486,10 +513,10 @@
     var yueShape = SHAPE_NAMES_YUE[shapeType] || enShape;
 
     var sequence = [
-      { text: enColor,  lang: "en-US", getVoice: getFemaleEnglishVoice,   gapAfter: 250 },
-      { text: enShape,  lang: "en-US", getVoice: getFemaleEnglishVoice,   gapAfter: 400 },
-      { text: yueColor, lang: "zh-HK", getVoice: getFemaleCantoneseVoice, gapAfter: 250 },
-      { text: yueShape, lang: "zh-HK", getVoice: getFemaleCantoneseVoice, gapAfter: 1000 }
+      { audio: colorKey ? "audio/color_" + colorKey + "_en.mp3" : "",  text: enColor,  lang: "en-US", getVoice: getFemaleEnglishVoice,   gapAfter: 250 },
+      { audio: "audio/shape_" + shapeType + "_en.mp3",                  text: enShape,  lang: "en-US", getVoice: getFemaleEnglishVoice,   gapAfter: 400 },
+      { audio: colorKey ? "audio/color_" + colorKey + "_yue.mp3" : "", text: yueColor, lang: "zh-HK", getVoice: getFemaleCantoneseVoice, gapAfter: 250 },
+      { audio: "audio/shape_" + shapeType + "_yue.mp3",                 text: yueShape, lang: "zh-HK", getVoice: getFemaleCantoneseVoice, gapAfter: 1000 }
     ];
 
     var repeatDone = 0;
@@ -503,41 +530,122 @@
           onDone();
           return;
         }
-
-        window.speechSynthesis.cancel();
-
-        var utter = new window.SpeechSynthesisUtterance(text);
-        utter.lang = langCode;
-        utter.rate = 0.68;
-        utter.pitch = 1.0;
-        utter.volume = 1.0;
-
-        if (voiceObj) {
-          utter.voice = voiceObj;
+        if (speechFallbackTimer !== null) {
+          clearTimeout(speechFallbackTimer);
+          speechFallbackTimer = null;
+        }
+        if (speechSpeakDelayTimer !== null) {
+          clearTimeout(speechSpeakDelayTimer);
+          speechSpeakDelayTimer = null;
+        }
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
         }
 
-        var finished = false;
-        function finishStep() {
-          if (finished || currentSession !== speechSessionId || activeShape === null) {
+        speechSpeakDelayTimer = setTimeout(function() {
+          speechSpeakDelayTimer = null;
+          if (currentSession !== speechSessionId || activeShape === null) {
             return;
           }
+          var utter = new window.SpeechSynthesisUtterance(text);
+          utter.lang = langCode;
+          utter.rate = 0.68;
+          utter.pitch = 1.0;
+          utter.volume = 1.0;
+          if (voiceObj) {
+            utter.voice = voiceObj;
+          }
+          activeUtter = utter;
+
+          var finished = false;
+          function finishStep() {
+            if (finished || currentSession !== speechSessionId || activeShape === null) {
+              return;
+            }
+            finished = true;
+            if (speechFallbackTimer !== null) {
+              clearTimeout(speechFallbackTimer);
+              speechFallbackTimer = null;
+            }
+            if (activeUtter === utter) activeUtter = null;
+            onDone();
+          }
+
+          utter.onend = finishStep;
+          utter.onerror = finishStep;
+
+          /* Safe fallback in case onend does not fire on some tablet browsers */
+          speechFallbackTimer = setTimeout(finishStep, 3500);
+
+          try {
+            if (window.speechSynthesis.paused && typeof window.speechSynthesis.resume === "function") {
+              window.speechSynthesis.resume();
+            }
+          } catch (e) {}
+
+          window.speechSynthesis.speak(utter);
+        }, 80);
+      } catch (e) {
+        onDone();
+      }
+    }
+
+    function playStep(item, onDone) {
+      if (currentSession !== speechSessionId || activeShape === null) {
+        return;
+      }
+      if (!item.audio) {
+        speakText(item.text, item.lang, item.getVoice(), onDone);
+        return;
+      }
+      if (speechFallbackTimer !== null) {
+        clearTimeout(speechFallbackTimer);
+        speechFallbackTimer = null;
+      }
+      var finished = false;
+      function finishAudio() {
+        if (finished || currentSession !== speechSessionId || activeShape === null) {
+          return;
+        }
+        finished = true;
+        if (speechFallbackTimer !== null) {
+          clearTimeout(speechFallbackTimer);
+          speechFallbackTimer = null;
+        }
+        sharedAudio.onended = null;
+        sharedAudio.onerror = null;
+        onDone();
+      }
+      try {
+        sharedAudio.onended = finishAudio;
+        sharedAudio.onerror = function() {
+          sharedAudio.onended = null;
+          sharedAudio.onerror = null;
+          if (finished || currentSession !== speechSessionId || activeShape === null) return;
           finished = true;
           if (speechFallbackTimer !== null) {
             clearTimeout(speechFallbackTimer);
             speechFallbackTimer = null;
           }
-          onDone();
+          speakText(item.text, item.lang, item.getVoice(), onDone);
+        };
+        speechFallbackTimer = setTimeout(finishAudio, 4000);
+        sharedAudio.src = item.audio;
+        sharedAudio.load();
+        var p = sharedAudio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function() {
+            if (finished || currentSession !== speechSessionId || activeShape === null) return;
+            finished = true;
+            if (speechFallbackTimer !== null) {
+              clearTimeout(speechFallbackTimer);
+              speechFallbackTimer = null;
+            }
+            speakText(item.text, item.lang, item.getVoice(), onDone);
+          });
         }
-
-        utter.onend = finishStep;
-        utter.onerror = finishStep;
-
-        /* Safe fallback in case onend does not fire on some tablet browsers */
-        speechFallbackTimer = setTimeout(finishStep, 3500);
-
-        window.speechSynthesis.speak(utter);
       } catch (e) {
-        onDone();
+        speakText(item.text, item.lang, item.getVoice(), onDone);
       }
     }
 
@@ -556,7 +664,7 @@
       }
 
       var item = sequence[stepIdx];
-      speakText(item.text, item.lang, item.getVoice(), function() {
+      playStep(item, function() {
         if (currentSession !== speechSessionId || activeShape === null) {
           return;
         }
